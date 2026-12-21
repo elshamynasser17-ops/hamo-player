@@ -1,0 +1,11 @@
+{
+  "name": "حمو المرشدي",
+  "short_name": "حمو المرشدي",
+  "start_url": "/hamo-player/",
+  "scope": "/hamo-player/",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#00d084",
+  "lang": "ar",
+  "dir": "rtl"
+}
