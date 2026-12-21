@@ -37,6 +37,16 @@ jobs:
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null
 
+          JDK17_PATH="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          mkdir -p "$HOME/.bubblewrap"
+          cat <<EOF > "$HOME/.bubblewrap/config.json"
+          {
+            "jdkPath": "${JDK17_PATH}",
+            "androidSdkPath": "/usr/local/lib/android/sdk"
+          }
+          EOF
+          cat "$HOME/.bubblewrap/config.json"
+
       - name: Prepare TWA project
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
@@ -107,7 +117,7 @@ jobs:
             -keypass android123 \
             -dname "CN=Hamo, OU=App, O=HamoPlayer, L=Cairo, S=Cairo, C=EG"
 
-          printf "android123\nandroid123\n" | bubblewrap update --skipPwaValidation
+          yes "android123" | bubblewrap update --skipPwaValidation
           ls -la
 
       - name: Generate Hamo App Icons from icon-512.png
