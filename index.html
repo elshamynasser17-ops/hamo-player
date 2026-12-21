@@ -2,133 +2,322 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f17" />
-  <title>مشغّل أغاني حمو المرشدي</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>حمو المرشدي</title>
   <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#09090b" />
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --card-2: #1a2434;
-      --text: #f3f6fb;
-      --muted: #9aa7bd;
-      --accent: #22c55e;
-      --accent-2: #16a34a;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg-dark: #09090b;
+      --card-bg: #f3f4f6;
+      --card-hover: #e5e7eb;
+      --text-dark: #111827;
+      --accent-teal: #0f766e;
+      --accent-red: #dc2626;
+      --accent-gold: #ca8a04;
+      --accent-pink: #ff1768;
+      --hex-border: #ffffff;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
-    body {
+    html, body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Naskh Arabic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-dark);
+      color: #ffffff;
+      font-family: "Cairo", "Tajawal", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* خلفية النقشة الهندسية الداكنة */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.22;
+      background-color: #09090b;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%239ca3af' stroke-width='1.1'%3E%3Cpolygon points='45,10 75,27 75,62 45,79 15,62 15,27'/%3E%3Ccircle cx='45' cy='44' r='12'/%3E%3Cpath d='M105,22 h55 v45 h-55 z'/%3E%3Cpath d='M114,32 h37 M114,44 h28 M114,56 h37'/%3E%3Ccircle cx='135' cy='125' r='26'/%3E%3Cpath d='M135,99 v52 M109,125 h52 M117,107 l36,36 M153,107 l-36,36'/%3E%3Cpath d='M18,125 l22,-24 l22,24 l-22,24 z'/%3E%3Cpath d='M90,85 l12,12 m-12,0 l12,-12'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      pointer-events: none;
+    }
+
+    .app-screen {
+      position: relative;
+      z-index: 1;
       min-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 28px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    .player-bar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(19, 26, 38, 0.96);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
+    /* قسم الصورة السداسية والذبذبات */
+    .hero-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 12px;
+      width: 100%;
     }
 
-    .now-playing {
+    .hex-wrapper {
+      position: relative;
+      width: 286px;
+      height: 286px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #visualizer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hex-outer {
+      position: relative;
+      z-index: 2;
+      width: 226px;
+      height: 242px;
+      background: var(--hex-border);
+      clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.75));
+    }
+
+    .hex-inner {
+      width: 212px;
+      height: 228px;
+      background: #4a0e17;
+      clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+      overflow: hidden;
+    }
+
+    .hex-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    /* شارة النوتة الموسيقية */
+    .music-badge {
+      position: absolute;
+      right: 36px;
+      bottom: 24px;
+      z-index: 3;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--accent-pink);
+      border: 4px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .music-badge:active {
+      transform: scale(0.93);
+    }
+
+    .music-badge svg {
+      width: 34px;
+      height: 34px;
+      fill: #ffffff;
+    }
+
+    .artist-title {
+      margin: 20px 0 8px;
+      font-size: 2.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-align: center;
+      letter-spacing: 0.3px;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.9);
+    }
+
+    /* شبكة الأزرار 2x2 */
+    .menu-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card-bg);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      margin-top: 22px;
+    }
+
+    .menu-btn {
+      appearance: none;
+      border: none;
+      background: var(--card-bg);
+      color: var(--text-dark);
+      padding: 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: right;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      position: relative;
+    }
+
+    .menu-btn:nth-child(1) {
+      border-left: 1px solid #d1d5db;
+      border-bottom: 1px solid #d1d5db;
+    }
+    .menu-btn:nth-child(2) {
+      border-bottom: 1px solid #d1d5db;
+    }
+    .menu-btn:nth-child(3) {
+      border-left: 1px solid #d1d5db;
+    }
+
+    .menu-btn:active {
+      background: var(--card-hover);
+    }
+
+    .icon-circle {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-circle svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .btn-label {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* تذييل المطور */
+    .footer-dev {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #e5e7eb;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      opacity: 0.95;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .footer-dev span.dev-name {
+      color: #ffffff;
+    }
+
+    /* نافذة المشغّل والقائمة */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      height: 86dvh;
+      max-height: 86dvh;
+      background: #141418;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 16px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
     }
 
-    .track-meta {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .track-title {
-      font-size: 15px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .track-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    button {
-      border: 0;
-      border-radius: 10px;
-      background: var(--card-2);
-      color: var(--text);
-      padding: 9px 12px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button.primary {
-      background: var(--accent);
-      color: #06210f;
-    }
-
-    button.primary:active {
-      background: var(--accent-2);
-    }
-
-    .progress-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    input[type="range"] {
-      flex: 1;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .search-box {
-      padding: 12px 14px 6px;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-
-    .playlist {
-      list-style: none;
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
       margin: 0;
-      padding: 6px 14px 32px;
-      display: grid;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* شريط المشغّل ثابت فوق القائمة */
+    .player-bar {
+      flex-shrink: 0;
+      z-index: 5;
+      margin-bottom: 12px;
+      background: #1f1f27;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    #modalBody {
+      flex: 1;
+      overflow-y: auto;
+      padding-left: 2px;
     }
 
     .track-item {
@@ -136,281 +325,319 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      margin-bottom: 8px;
+    }
+
+    .track-main {
+      flex: 1;
       cursor: pointer;
     }
 
-    .track-item.active {
-      border-color: var(--accent);
-      background: #14261c;
+    .track-name {
+      font-weight: 700;
+      font-size: 1rem;
     }
 
-    .track-left {
+    .track-sub {
+      display: none;
+    }
+
+    .fav-btn {
+      background: none;
+      border: none;
+      font-size: 1.35rem;
+      cursor: pointer;
+      color: #f87171;
+    }
+
+    .player-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
-      min-width: 0;
+      justify-content: center;
+      gap: 16px;
     }
 
-    .track-num {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--card-2);
-      display: grid;
-      place-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .track-item.active .track-num {
-      background: var(--accent);
-      color: #06210f;
+    .ctrl-btn {
+      background: var(--accent-teal);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-family: inherit;
       font-weight: 700;
+      cursor: pointer;
     }
 
-    .track-name {
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .ctrl-btn.secondary {
+      background: #2e2e3a;
     }
 
-    .status-msg {
-      font-size: 12px;
-      color: #fca5a5;
-      margin-top: 6px;
-      min-height: 16px;
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-pink);
     }
   </style>
 </head>
 <body>
-  <header class="player-bar">
-    <div class="now-playing">
-      <div class="track-meta">
-        <div id="currentTitle" class="track-title">اختر أغنية للبدء</div>
-        <div id="currentSub" class="track-sub">حمو المرشدي • 45 أغنية</div>
-      </div>
-      <div class="controls">
-        <button id="prevBtn" type="button" title="السابق">السابق</button>
-        <button id="playBtn" class="primary" type="button" title="تشغيل/إيقاف">تشغيل</button>
-        <button id="nextBtn" type="button" title="التالي">التالي</button>
-      </div>
-    </div>
-    <div class="progress-wrap">
-      <span id="curTime">00:00</span>
-      <input id="seekBar" type="range" min="0" max="100" value="0" step="0.1" />
-      <span id="durTime">00:00</span>
-    </div>
-    <div id="statusMsg" class="status-msg"></div>
-  </header>
+  <main class="app-screen">
+    <section class="hero-section">
+      <div class="hex-wrapper">
+        <canvas id="visualizer" width="286" height="286"></canvas>
 
-  <div class="search-box">
-    <input id="searchInput" type="search" placeholder="ابحث عن أغنية..." />
+        <div class="hex-outer">
+          <div class="hex-inner">
+            <img id="artistImg" src="./artist.jpg" alt="حمو المرشدي" onerror="this.src='./icon-512.png'" />
+          </div>
+        </div>
+
+        <button class="music-badge" id="quickPlayBtn" aria-label="تشغيل أو إيقاف">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+          </svg>
+        </button>
+      </div>
+
+      <h1 class="artist-title">حمو المرشدي</h1>
+    </section>
+
+    <section class="menu-grid">
+      <button class="menu-btn" id="startListenBtn">
+        <span class="icon-circle">
+          <svg viewBox="0 0 24 24" fill="#0f766e">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </span>
+        <span class="btn-label">بدأ الاستماع</span>
+      </button>
+
+      <button class="menu-btn" id="favoritesBtn">
+        <span class="icon-circle">
+          <svg viewBox="0 0 24 24" fill="#dc2626">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+        </span>
+        <span class="btn-label">قائمتي<br />المفضلة</span>
+      </button>
+
+      <button class="menu-btn" id="rateBtn">
+        <span class="icon-circle">
+          <svg viewBox="0 0 24 24" fill="#111827">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" />
+          </svg>
+        </span>
+        <span class="btn-label">قيمنا + تعليق</span>
+      </button>
+
+      <button class="menu-btn" id="appsBtn">
+        <span class="icon-circle">
+          <svg viewBox="0 0 24 24" fill="#eab308">
+            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+          </svg>
+        </span>
+        <span class="btn-label">تطبيقاتنا</span>
+      </button>
+    </section>
+
+    <div class="footer-dev" aria-label="المطور">
+      <span>المطور:</span>
+      <span class="dev-name">مجهوول</span>
+    </div>
+  </main>
+
+  <!-- نافذة القائمة والمشغّل -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">قائمة الأغاني</h2>
+        <button class="close-btn" id="closeModalBtn">إغلاق</button>
+      </div>
+
+      <div class="player-bar">
+        <div id="nowPlayingText" style="font-size:0.9rem;font-weight:700;">اختر أغنية للتشغيل</div>
+        <input type="range" id="seekBar" min="0" max="100" value="0" />
+        <div class="player-controls">
+          <button class="ctrl-btn secondary" id="prevBtn">السابق</button>
+          <button class="ctrl-btn" id="playPauseBtn">تشغيل</button>
+          <button class="ctrl-btn secondary" id="nextBtn">التالي</button>
+        </div>
+      </div>
+
+      <div id="modalBody"></div>
+    </div>
   </div>
 
-  <ul id="playlist" class="playlist"></ul>
-
-  <audio id="audio" preload="metadata"></audio>
+  <audio id="audioPlayer" preload="metadata"></audio>
 
   <script>
     const TRACKS = [
-      { id: "t1",  title: "أغنية 1",  src: "./t1.mp3" },
-      { id: "t2",  title: "أغنية 2",  src: "./t2.mp3" },
-      { id: "t3",  title: "أغنية 3",  src: "./t3.mp3" },
-      { id: "t4",  title: "أغنية 4",  src: "./t4.mp3" },
-      { id: "t5",  title: "أغنية 5",  src: "./t5.mp3" },
-      { id: "t6",  title: "أغنية 6",  src: "./t6.mp3" },
-      { id: "t7",  title: "أغنية 7",  src: "./t7.mp3" },
-      { id: "t8",  title: "أغنية 8",  src: "./t8.mp3" },
-      { id: "t9",  title: "أغنية 9",  src: "./t9.mp3" },
-      { id: "t10", title: "أغنية 10", src: "./t10.mp3" },
-      { id: "t11", title: "أغنية 11", src: "./t11.mp3" },
-      { id: "t12", title: "أغنية 12", src: "./t12.mp3" },
-      { id: "t13", title: "أغنية 13", src: "./t13.mp3" },
-      { id: "t14", title: "أغنية 14", src: "./t14.mp3" },
-      { id: "t15", title: "أغنية 15", src: "./t15.mp3" },
-      { id: "t16", title: "أغنية 16", src: "./t16.mp3" },
-      { id: "t17", title: "أغنية 17", src: "./t17.mp3" },
-      { id: "t18", title: "أغنية 18", src: "./t18.mp3" },
-      { id: "t19", title: "أغنية 19", src: "./t19.mp3" },
-      { id: "t20", title: "أغنية 20", src: "./t20.mp3" },
-      { id: "t21", title: "أغنية 21", src: "./t21.mp3" },
-      { id: "t22", title: "أغنية 22", src: "./t22.mp3" },
-      { id: "t23", title: "أغنية 23", src: "./t23.mp3" },
-      { id: "t24", title: "أغنية 24", src: "./t24.mp3" },
-      { id: "t25", title: "أغنية 25", src: "./t25.mp3" },
-      { id: "t26", title: "أغنية 26", src: "./t26.mp3" },
-      { id: "t27", title: "أغنية 27", src: "./t27.mp3" },
-      { id: "t28", title: "أغنية 28", src: "./t28.mp3" },
-      { id: "t29", title: "أغنية 29", src: "./t29.mp3" },
-      { id: "t30", title: "أغنية 30", src: "./t30.mp3" },
-      { id: "t31", title: "أغنية 31", src: "./t31.mp3" },
-      { id: "t32", title: "أغنية 32", src: "./t32.mp3" },
-      { id: "t33", title: "أغنية 33", src: "./t33.mp3" },
-      { id: "t34", title: "أغنية 34", src: "./t34.mp3" },
-      { id: "t35", title: "أغنية 35", src: "./t35.mp3" },
-      { id: "t36", title: "أغنية 36", src: "./t36.mp3" },
-      { id: "t37", title: "أغنية 37", src: "./t37.mp3" },
-      { id: "t38", title: "أغنية 38", src: "./t38.mp3" },
-      { id: "t39", title: "أغنية 39", src: "./t39.mp3" },
-      { id: "t40", title: "أغنية 40", src: "./t40.mp3" },
-      { id: "t41", title: "أغنية 41", src: "./t41.mp3" },
-      { id: "t42", title: "أغنية 42", src: "./t42.mp3" },
-      { id: "t43", title: "أغنية 43", src: "./t43.mp3" },
-      { id: "t44", title: "أغنية 44", src: "./t44.mp3" },
-      { id: "t45", title: "طب دا كلام ي طيري", src: "./t45.mp3" }
+      { id: "t1", title: "احطك علي الويت - حمو المرشدي", src: "./audio/t1.mp3" },
+      { id: "t2", title: "اخدت الكدر من الجميع - حمو المرشدي", src: "./audio/t2.mp3" },
+      { id: "t3", title: "اخوك جايبها م الصفر - حمو المرشدي", src: "./audio/t3.mp3" },
+      { id: "t4", title: "الشباب نباره - حمو المرشدي", src: "./audio/t4.mp3" },
+      { id: "t5", title: "الصدارة الجداره - حمو المرشدي", src: "./audio/t5.mp3" },
+      { id: "t6", title: "الفهد ع الطريق - حمو المرشدي", src: "./audio/t6.mp3" },
+      { id: "t7", title: "الكوتش شوكس - حمو المرشدي", src: "./audio/t7.mp3" },
+      { id: "t8", title: "الولا حمو جه - حمو المرشدي", src: "./audio/t8.mp3" },
+      { id: "t9", title: "انا مش شايفك - حمو المرشدي", src: "./audio/t9.mp3" },
+      { id: "t10", title: "انا منتهتش - حمو المرشدي", src: "./audio/t10.mp3" },
+      { id: "t11", title: "انتا مش حمو - حمو المرشدي", src: "./audio/t11.mp3" },
+      { id: "t12", title: "اول ما بقيت - حمو المرشدي", src: "./audio/t12.mp3" },
+      { id: "t13", title: "ايام ليون ايام الاسد - حمو المرشدي", src: "./audio/t13.mp3" },
+      { id: "t14", title: "بالامانه دول سد خانه - حمو المرشدي", src: "./audio/t14.mp3" },
+      { id: "t15", title: "بتلعبو ع مين - حمو المرشدي", src: "./audio/t15.mp3" },
+      { id: "t16", title: "بدينا المباراه - حمو المرشدي", src: "./audio/t16.mp3" },
+      { id: "t17", title: "جاكي شان - حمو المرشدي", src: "./audio/t17.mp3" },
+      { id: "t18", title: "جاوبيني - حمو المرشدي", src: "./audio/t18.mp3" },
+      { id: "t19", title: "حاسب جه الوحش - حمو المرشدي", src: "./audio/t19.mp3" },
+      { id: "t20", title: "حد هيلعب قال انا - حمو المرشدي", src: "./audio/t20.mp3" },
+      { id: "t21", title: "حمو جه استخبو - حمو المرشدي", src: "./audio/t21.mp3" },
+      { id: "t22", title: "حمو جه عليكو شطب - حمو المرشدي", src: "./audio/t22.mp3" },
+      { id: "t23", title: "راعب الجميع - حمو المرشدي", src: "./audio/t23.mp3" },
+      { id: "t24", title: "رقم واحد اجري - حمو المرشدي", src: "./audio/t24.mp3" },
+      { id: "t25", title: "ستيدي ريدي - حمو المرشدي", src: "./audio/t25.mp3" },
+      { id: "t26", title: "سقن استار - حمو المرشدي", src: "./audio/t26.mp3" },
+      { id: "t27", title: "شبح المجال - حمو المرشدي", src: "./audio/t27.mp3" },
+      { id: "t28", title: "طريق النجاح - حمو المرشدي", src: "./audio/t28.mp3" },
+      { id: "t29", title: "عو البلد - حمو المرشدي", src: "./audio/t29.mp3" },
+      { id: "t30", title: "عيال جديده لانج - حمو المرشدي", src: "./audio/t30.mp3" },
+      { id: "t31", title: "غارو مني - حمو المرشدي", src: "./audio/t31.mp3" },
+      { id: "t32", title: "قلبي حديد - حمو المرشدي", src: "./audio/t32.mp3" },
+      { id: "t33", title: "كاسح الجدارة - حمو المرشدي", src: "./audio/t33.mp3" },
+      { id: "t34", title: "كله بيسعي يبقا جامد - حمو المرشدي", src: "./audio/t34.mp3" },
+      { id: "t35", title: "كله بيقلدني - حمو المرشدي", src: "./audio/t35.mp3" },
+      { id: "t36", title: "كلها عوجت الكاب - حمو المرشدي", src: "./audio/t36.mp3" },
+      { id: "t37", title: "كلو يريح اصل البابا جه - حمو المرشدي", src: "./audio/t37.mp3" },
+      { id: "t38", title: "كوكب النسيان - حمو المرشدي", src: "./audio/t38.mp3" },
+      { id: "t39", title: "كوكب لوحدي - حمو المرشدي", src: "./audio/t39.mp3" },
+      { id: "t40", title: "كينج كونج - حمو المرشدي", src: "./audio/t40.mp3" },
+      { id: "t41", title: "مشوار طويل - حمو المرشدي", src: "./audio/t41.mp3" },
+      { id: "t42", title: "من تاني خت الساحه - حمو المرشدي", src: "./audio/t42.mp3" },
+      { id: "t43", title: "مين انتو ي هلافيت - حمو المرشدي", src: "./audio/t43.mp3" },
+      { id: "t44", title: "نفت للماضي - حمو المرشدي", src: "./audio/t44.mp3" },
+      { id: "t45", title: "طب دا كلام ي طيري - حمو المرشدي", src: "./audio/t45.mp3" }
     ];
 
-    const STORAGE_KEY = "hamo_player_last_index";
-    const audio = document.getElementById("audio");
-    const playlistEl = document.getElementById("playlist");
-    const currentTitleEl = document.getElementById("currentTitle");
-    const currentSubEl = document.getElementById("currentSub");
-    const statusMsgEl = document.getElementById("statusMsg");
-    const playBtn = document.getElementById("playBtn");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
+    const FAVORITES_KEY = "hamo_favorites_v1";
+    const LAST_TRACK_KEY = "hamo_last_track_v1";
+    let favorites = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    let currentIndex = 0;
+    let currentMode = "all";
+
+    const audio = document.getElementById("audioPlayer");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const nowPlayingText = document.getElementById("nowPlayingText");
+    const playPauseBtn = document.getElementById("playPauseBtn");
     const seekBar = document.getElementById("seekBar");
-    const curTimeEl = document.getElementById("curTime");
-    const durTimeEl = document.getElementById("durTime");
-    const searchInput = document.getElementById("searchInput");
 
-    let currentIndex = Number(localStorage.getItem(STORAGE_KEY) || 0);
-    if (Number.isNaN(currentIndex) || currentIndex < 0 || currentIndex >= TRACKS.length) {
-      currentIndex = 0;
-    }
-
-    function fmtTime(sec) {
-      if (!Number.isFinite(sec) || sec < 0) return "00:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
-    function updateMediaSession(track) {
-      if (!("mediaSession" in navigator)) return;
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
-        artist: "حمو المرشدي",
-        album: "مشغّل أغاني حمو المرشدي",
-        artwork: [
-          { src: "./icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "./icon-512.png", sizes: "512x512", type: "image/png" }
-        ]
-      });
-      navigator.mediaSession.setActionHandler("play", () => audio.play().catch(() => {}));
-      navigator.mediaSession.setActionHandler("pause", () => audio.pause());
-      navigator.mediaSession.setActionHandler("previoustrack", () => playTrack(currentIndex - 1, true));
-      navigator.mediaSession.setActionHandler("nexttrack", () => playTrack(currentIndex + 1, true));
-    }
-
-    function renderPlaylist(filterText = "") {
-      const q = filterText.trim().toLowerCase();
-      playlistEl.innerHTML = "";
-      TRACKS.forEach((track, idx) => {
-        if (q && !track.title.toLowerCase().includes(q) && !track.id.toLowerCase().includes(q)) {
-          return;
-        }
-        const li = document.createElement("li");
-        li.className = `track-item ${idx === currentIndex ? "active" : ""}`;
-        li.innerHTML = `
-          <div class="track-left">
-            <span class="track-num">${idx + 1}</span>
-            <span class="track-name">${track.title}</span>
-          </div>
-          <span style="color:var(--muted);font-size:12px">${track.id}.mp3</span>
-        `;
-        li.addEventListener("click", () => playTrack(idx, true));
-        playlistEl.appendChild(li);
-      });
-    }
-
-    function loadTrack(idx, autoPlay = false) {
-      currentIndex = (idx + TRACKS.length) % TRACKS.length;
-      const track = TRACKS[currentIndex];
-      localStorage.setItem(STORAGE_KEY, String(currentIndex));
-
-      statusMsgEl.textContent = "";
-      currentTitleEl.textContent = track.title;
-      currentSubEl.textContent = `حمو المرشدي • ${currentIndex + 1} من ${TRACKS.length}`;
-      audio.src = track.src;
-      audio.load();
-      updateMediaSession(track);
-      renderPlaylist(searchInput.value);
-
-      if (autoPlay) {
-        audio.play().catch(() => {
-          statusMsgEl.textContent = "تعذر التشغيل التلقائي، اضغط تشغيل.";
-        });
+    function getActiveList() {
+      if (currentMode === "fav") {
+        return TRACKS.filter(t => favorites.includes(t.id));
       }
+      return TRACKS;
     }
 
-    function playTrack(idx, autoPlay = true) {
-      loadTrack(idx, autoPlay);
+    function openModal(mode) {
+      currentMode = mode;
+      modalTitle.textContent = mode === "fav" ? "قائمتي المفضلة" : "قائمة الأغاني";
+      renderTracks();
+      modalBackdrop.classList.add("open");
     }
 
-    playBtn.addEventListener("click", () => {
-      if (!audio.src) {
-        loadTrack(currentIndex, true);
+    function renderTracks() {
+      const list = getActiveList();
+      if (!list.length) {
+        modalBody.innerHTML = `<p style="color:#9ca3af;text-align:center;padding:18px;">لا توجد أغاني في المفضلة بعد.</p>`;
         return;
       }
-      if (audio.paused) {
-        audio.play().catch(() => {
-          statusMsgEl.textContent = "تعذر تشغيل الملف الصوتي.";
-        });
+
+      modalBody.innerHTML = list.map((track) => {
+        const isFav = favorites.includes(track.id);
+        return `
+          <div class="track-item">
+            <div class="track-main" onclick="playTrackById('${track.id}')">
+              <div class="track-name">${track.title}</div>
+            </div>
+            <button class="fav-btn" onclick="toggleFav('${track.id}')" title="مفضلة">
+              ${isFav ? "♥" : "♡"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.toggleFav = function(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(x => x !== id);
       } else {
-        audio.pause();
+        favorites.push(id);
       }
-    });
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+      renderTracks();
+    };
 
-    prevBtn.addEventListener("click", () => playTrack(currentIndex - 1, true));
-    nextBtn.addEventListener("click", () => playTrack(currentIndex + 1, true));
-
-    audio.addEventListener("play", () => {
-      playBtn.textContent = "إيقاف";
-      statusMsgEl.textContent = "";
-    });
-
-    audio.addEventListener("pause", () => {
-      playBtn.textContent = "تشغيل";
-    });
-
-    audio.addEventListener("ended", () => {
-      playTrack(currentIndex + 1, true);
-    });
-
-    audio.addEventListener("loadedmetadata", () => {
-      durTimeEl.textContent = fmtTime(audio.duration);
-    });
-
-    audio.addEventListener("timeupdate", () => {
-      curTimeEl.textContent = fmtTime(audio.currentTime);
-      if (Number.isFinite(audio.duration) && audio.duration > 0) {
-        seekBar.value = String((audio.currentTime / audio.duration) * 100);
+    function syncMediaSession(track) {
+      if ("mediaSession" in navigator && track) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: "حمو المرشدي",
+          artwork: [
+            { src: "./artist.jpg", sizes: "512x512", type: "image/jpeg" }
+          ]
+        });
       }
-    });
+    }
 
-    seekBar.addEventListener("input", () => {
-      if (Number.isFinite(audio.duration) && audio.duration > 0) {
-        audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
-      }
-    });
-
-    audio.addEventListener("error", () => {
+    window.playTrackById = function(id) {
+      const idx = TRACKS.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      currentIndex = idx;
       const track = TRACKS[currentIndex];
-      statusMsgEl.textContent = `الملف ${track.id}.mp3 غير موجود في الجذر أو لم يُرفع بعد.`;
-      playBtn.textContent = "تشغيل";
+      localStorage.setItem(LAST_TRACK_KEY, track.id);
+      audio.src = track.src;
+      audio.play().catch(() => {
+        nowPlayingText.textContent = "تعذر تشغيل: " + track.title;
+      });
+      nowPlayingText.textContent = "جاري التشغيل: " + track.title;
+      playPauseBtn.textContent = "إيقاف";
+      syncMediaSession(track);
+    };
+
+    function playNextInList() {
+      const list = getActiveList();
+      if (!list.length) return;
+      const pos = list.findIndex(t => t.id === TRACKS[currentIndex]?.id);
+      const next = list[(pos + 1) % list.length];
+      playTrackById(next.id);
+    }
+
+    function playPrevInList() {
+      const list = getActiveList();
+      if (!list.length) return;
+      const pos = list.findIndex(t => t.id === TRACKS[currentIndex]?.id);
+      const prev = list[(pos - 1 + list.length) % list.length];
+      playTrackById(prev.id);
+    }
+
+    // استعادة آخر أغنية كانت شغالة في الواجهة بدون تشغيل تلقائي مزعج
+    const savedId = localStorage.getItem(LAST_TRACK_KEY);
+    if (savedId) {
+      const savedIdx = TRACKS.findIndex(t => t.id === savedId);
+      if (savedIdx !== -1) {
+        currentIndex = savedIdx;
+        nowPlayingText.textContent = "الأخيرة: " + TRACKS[savedIdx].title;
+      }
+    }
+
+    document.getElementById("startListenBtn").addEventListener("click", () => {
+      openModal("all");
+      if (!audio.src && TRACKS.length) {
+        playTrackById(TRACKS[currentIndex].id);
+      }
     });
 
-    searchInput.addEventListener("input", () => renderPlaylist(searchInput.value));
-
-    loadTrack(currentIndex, false);
-  </script>
-</body>
-</html>
+    document.getElementById("favoritesBtn").addEventListener("click", () => openModal("fav")
