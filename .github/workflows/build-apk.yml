@@ -160,7 +160,7 @@ jobs:
               print("Error: No icon image found!")
           EOF
 
-      - name: Build APK with Gradle
+      - name: Build & Sign APK with Gradle
         working-directory: /home/runner/work/_temp/hamo-android
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
@@ -169,8 +169,24 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleRelease
 
+          BUILD_TOOLS="/usr/local/lib/android/sdk/build-tools/34.0.0"
+          UNSIGNED_APK="/home/runner/work/_temp/hamo-android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          ALIGNED_APK="/home/runner/work/_temp/hamo-android/app/build/outputs/apk/release/hamo-player-aligned.apk"
+          SIGNED_APK="/home/runner/work/_temp/hamo-android/app/build/outputs/apk/release/hamo-player-release.apk"
+          KEYSTORE="/home/runner/work/_temp/hamo-android/android.keystore"
+
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias android \
+            --ks-pass pass:android123 \
+            --key-pass pass:android123 \
+            --out "$SIGNED_APK" \
+            "$ALIGNED_APK"
+          "$BUILD_TOOLS/apksigner" verify "$SIGNED_APK"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: hamo-player-apk
-          path: /home/runner/work/_temp/hamo-android/app/build/outputs/apk/release/*.apk
+          path: /home/runner/work/_temp/hamo-android/app/build/outputs/apk/release/hamo-player-release.apk
