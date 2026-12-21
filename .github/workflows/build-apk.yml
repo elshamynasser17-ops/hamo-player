@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repo
@@ -26,12 +27,26 @@ jobs:
       - name: Setup Android SDK & Bubblewrap
         run: |
           npm install -g @bubblewrap/cli
+          export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
+          mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
+          if [ ! -d "$ANDROID_SDK_ROOT/cmdline-tools/latest" ]; then
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
+            unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+            mv /tmp/cmdtools/cmdline-tools "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+          fi
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null
 
       - name: Prepare TWA project
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
+          rm -rf /home/runner/work/_temp/hamo-android
           mkdir -p /home/runner/work/_temp/hamo-android
           cd /home/runner/work/_temp/hamo-android
-          yes | bubblewrap init --manifest="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/manifest.json" || true
+          yes "" | timeout 180 bubblewrap init --manifest="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/manifest.json" || true
+          ls -la
 
       - name: Generate Hamo App Icons from icon-512.png
         run: |
@@ -75,7 +90,14 @@ jobs:
 
       - name: Build APK with Gradle
         working-directory: /home/runner/work/_temp/hamo-android
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
+          if [ ! -f ./gradlew ]; then
+            echo "gradlew not found; bubblewrap init did not generate Android project"
+            exit 1
+          fi
           chmod +x ./gradlew
           ./gradlew assembleRelease
 
