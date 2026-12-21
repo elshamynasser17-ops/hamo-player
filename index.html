@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>حمو المرشدي</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0d0f14" />
@@ -16,20 +16,27 @@
       --accent: #e11d48;
       --border: #2a3140;
     }
-    * { box-sizing: border-box; }
-    body {
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+    html, body {
       margin: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      touch-action: pan-y;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 120px;
+      padding-bottom: 124px;
     }
     header {
       position: sticky;
       top: 0;
       z-index: 10;
-      background: rgba(13, 15, 20, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(13, 15, 20, 0.96);
       border-bottom: 1px solid var(--border);
       padding: 14px 16px;
     }
@@ -45,6 +52,7 @@
       border-radius: 12px;
       object-fit: cover;
       border: 1px solid var(--border);
+      flex-shrink: 0;
     }
     .brand h1 {
       margin: 0;
@@ -55,18 +63,14 @@
       font-size: 12px;
       color: var(--muted);
     }
-    .controls-row {
-      display: flex;
-      gap: 8px;
-    }
     input[type="search"] {
-      flex: 1;
+      width: 100%;
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 14px;
+      font-size: 15px;
       outline: none;
     }
     button {
@@ -74,9 +78,10 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 10px 14px;
       font-size: 13px;
       cursor: pointer;
+      flex-shrink: 0;
     }
     button.primary {
       background: var(--accent);
@@ -120,10 +125,6 @@
       color: var(--muted);
       margin-top: 2px;
     }
-    .track-actions {
-      display: flex;
-      gap: 6px;
-    }
     .player-bar {
       position: fixed;
       left: 0;
@@ -151,6 +152,7 @@
     .bar-btns {
       display: flex;
       gap: 6px;
+      flex-shrink: 0;
     }
     audio {
       width: 100%;
@@ -167,11 +169,7 @@
         <p id="countLabel">45 أغنية</p>
       </div>
     </div>
-    <div class="controls-row">
-      <input id="searchInput" type="search" placeholder="ابحث باسم الأغنية أو رقمها..." />
-      <button id="exportBtn" type="button" title="تصدير الأسماء JSON">JSON</button>
-      <button id="resetNamesBtn" type="button" title="إعادة الأسماء الافتراضية">إعادة</button>
-    </div>
+    <input id="searchInput" type="search" placeholder="ابحث باسم الأغنية أو رقمها..." />
   </header>
 
   <main id="list"></main>
@@ -236,9 +234,7 @@
       45: "طب دا كلام ي طيري"
     };
 
-    const STORAGE_KEY = "hamo_custom_titles_v1";
     const TOTAL_TRACKS = 45;
-
     const audio = document.getElementById("audio");
     const listEl = document.getElementById("list");
     const searchInput = document.getElementById("searchInput");
@@ -246,35 +242,15 @@
     const countLabel = document.getElementById("countLabel");
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
-    const exportBtn = document.getElementById("exportBtn");
-    const resetNamesBtn = document.getElementById("resetNamesBtn");
 
-    let customTitles = loadCustomTitles();
     let currentIndex = -1;
-
-    function loadCustomTitles() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      } catch {
-        return {};
-      }
-    }
-
-    function saveCustomTitles() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(customTitles));
-      } catch {}
-    }
-
-    function getTrackTitle(num) {
-      return customTitles[num] || TRACK_TITLES[num] || `حمو المرشدي - ${num}`;
-    }
 
     const tracks = Array.from({ length: TOTAL_TRACKS }, (_, i) => {
       const num = i + 1;
       return {
         index: i,
         num,
+        title: TRACK_TITLES[num] || `حمو المرشدي - ${num}`,
         file: `t${num}.mp3`,
         src: `./t${num}.mp3`
       };
@@ -284,37 +260,19 @@
       if (index < 0 || index >= tracks.length) return;
       currentIndex = index;
       const t = tracks[index];
-      const title = getTrackTitle(t.num);
 
       audio.src = t.src;
       audio.load();
       audio.play().catch(() => {});
 
-      nowTitle.textContent = `${title} (${t.file})`;
-      renderList(searchInput.value);
-    }
-
-    function renameTrack(num) {
-      const current = getTrackTitle(num);
-      const nextName = prompt(`اكتب اسم الأغنية (${num}):`, current);
-      if (nextName === null) return;
-      const trimmed = nextName.trim();
-      if (trimmed) {
-        customTitles[num] = trimmed;
-      } else {
-        delete customTitles[num];
-      }
-      saveCustomTitles();
-      if (currentIndex === num - 1) {
-        nowTitle.textContent = `${getTrackTitle(num)} (t${num}.mp3)`;
-      }
+      nowTitle.textContent = `${t.title} (${t.file})`;
       renderList(searchInput.value);
     }
 
     function renderList(filter = "") {
       const q = filter.trim().toLowerCase();
       const filtered = tracks.filter((t) => {
-        const title = getTrackTitle(t.num).toLowerCase();
+        const title = t.title.toLowerCase();
         return !q || title.includes(q) || t.file.includes(q) || String(t.num) === q;
       });
 
@@ -331,7 +289,7 @@
 
         const titleEl = document.createElement("div");
         titleEl.className = "track-title";
-        titleEl.textContent = getTrackTitle(t.num);
+        titleEl.textContent = t.title;
 
         const subEl = document.createElement("div");
         subEl.className = "track-sub";
@@ -339,22 +297,13 @@
 
         info.append(titleEl, subEl);
 
-        const actions = document.createElement("div");
-        actions.className = "track-actions";
-
         const playBtn = document.createElement("button");
         playBtn.type = "button";
         playBtn.className = t.index === currentIndex ? "primary" : "";
         playBtn.textContent = t.index === currentIndex && !audio.paused ? "شغال" : "تشغيل";
         playBtn.onclick = () => playTrack(t.index);
 
-        const editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.textContent = "تسمية";
-        editBtn.onclick = () => renameTrack(t.num);
-
-        actions.append(playBtn, editBtn);
-        row.append(info, actions);
+        row.append(info, playBtn);
         fragment.appendChild(row);
       }
 
@@ -369,26 +318,6 @@
 
     nextBtn.addEventListener("click", () => {
       if (currentIndex < tracks.length - 1) playTrack(currentIndex + 1);
-    });
-
-    exportBtn.addEventListener("click", () => {
-      const merged = {};
-      for (let i = 1; i <= TOTAL_TRACKS; i++) {
-        merged[i] = getTrackTitle(i);
-      }
-      const blob = new Blob([JSON.stringify(merged, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "titles.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    resetNamesBtn.addEventListener("click", () => {
-      customTitles = {};
-      saveCustomTitles();
-      renderList(searchInput.value);
     });
 
     audio.addEventListener("ended", () => {
