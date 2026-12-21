@@ -1,23 +1,353 @@
-<!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>مجهول الحاكم | التحقق من الخط</title><link rel="stylesheet" href="style.css"></head>
-<body><main class="wrap">
-<header><div class="logo">م<span>•</span></div><div><small>UNKNOWN EL HAKEM / LINE VERIFICATION</small><h1>مجهول <b>الحاكم</b></h1></div><label class="safe">● وضع تجريبي</label></header>
-<section class="hero"><p class="eyebrow">MOBILE LINE OWNERSHIP CHECK</p><h2>التحقق من <em>ملكية الخط</em></h2><p class="muted">اختر شركة الاتصالات وأدخل رقم الخط لعرض خطوات التحقق الرسمية. لا يمكن عرض الاسم المسجل إلا من خلال قناة معتمدة لدى الشركة.</p>
-<div class="panel">
-<label for="carrier">شركة الاتصالات</label>
-<select id="carrier"><option value="Vodafone">Vodafone</option><option value="Orange">Orange</option><option value="e&">Etisalat / e&amp;</option><option value="WE">WE</option></select>
-<label for="phone">رقم الموبايل</label><input id="phone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="off">
-<button id="check">تحقق من الخط</button>
-<p id="error" class="error" hidden></p>
-</div></section>
-<section id="result" hidden>
-<div class="report"><div class="report-title"><div><small>VERIFICATION STATUS</small><h2>نتيجة الطلب</h2></div><span class="demo">محاكاة توضيحية</span></div>
-<div class="status"><b id="statusTitle">لم يتم الاتصال بالشركة</b><p id="statusText"></p></div>
-<div class="data"><div><small>الشركة المختارة</small><strong id="outCarrier">—</strong></div><div><small>رقم الخط</small><strong id="outPhone" dir="ltr">—</strong></div><div><small>الاسم المسجل رسميًا</small><strong>غير متاح</strong></div></div>
-<div class="notice"><b>لم يتم إجراء استعلام فعلي.</b> هذه الصفحة لا تتصل بأنظمة فودافون أو أورنج أو إي آند أو WE، ولا تملك صلاحية الوصول إلى بيانات المشتركين. لا تدخل رقمك القومي أو كلمة مرورك أو رمز تحقق هنا.</div>
-<h3>إكمال التحقق الرسمي</h3><p class="muted small">استخدم تطبيق الشركة أو فرعها أو خدمة العملاء للتحقق من بيانات الخط. وللاستعلام عن الخطوط المسجلة باسمك عبر الشركات الأربع استخدم خدمة «أرقامي» من الجهاز القومي لتنظيم الاتصالات.</p>
-<a class="official" href="https://www.tra.gov.eg/ar/myntra-app/myntra/" target="_blank" rel="noopener">فتح صفحة My NTRA الرسمية ↗</a>
-</div></section>
-<section class="info"><h3>الشركات المدعومة في الواجهة</h3><div class="grid"><article><b>Vodafone</b><p>اختيار فودافون لعرض خطوات التحقق الرسمية.</p></article><article><b>Orange</b><p>اختيار أورنج لعرض خطوات التحقق الرسمية.</p></article><article><b>Etisalat / e&amp;</b><p>اختيار إي آند لعرض خطوات التحقق الرسمية.</p></article><article><b>WE</b><p>اختيار وي لعرض خطوات التحقق الرسمية.</p></article></div></section>
-<footer>UNKNOWN EL HAKEM — نموذج واجهة تجريبي<br>لا يجمع الأرقام ولا يرسلها إلى خادم.</footer>
-</main><script src="script.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مشغل أغاني حمو المرشدي</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #141923;
+      --accent: #00d084;
+      --accent-soft: rgba(0, 208, 132, 0.14);
+      --text: #f3f6fb;
+      --muted: #9aa5b4;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #172033 0%, var(--bg) 60%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 40px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .now-playing {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .track-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-artist {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      padding: 11px 8px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: var(--accent);
+      color: #07130d;
+      border-color: transparent;
+    }
+    button.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 16px 0 8px;
+      color: var(--muted);
+    }
+
+    .playlist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .track-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .track-item.playing {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .upload-box {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .upload-label {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    input[type="file"] { display: none; }
+
+    .note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="badge">إصدار حصري</div>
+      <h1>حمو المرشدي</h1>
+      <p class="subtitle">مشغل الأغاني الرسمي — elshamynasser17-ops</p>
+    </div>
+
+    <div class="now-playing">
+      <div class="track-title" id="trackTitle">اختر أغنية للبدء</div>
+      <div class="track-artist" id="trackArtist">حمو المرشدي</div>
+      <input type="range" id="seekBar" value="0" min="0" max="100" step="0.1" />
+      <div class="time-row">
+        <span id="currentTime">00:00</span>
+        <span id="duration">00:00</span>
+      </div>
+
+      <div class="controls">
+        <button id="prevBtn" title="السابق">السابق</button>
+        <button id="playBtn" class="primary" title="تشغيل/إيقاف">تشغيل</button>
+        <button id="nextBtn" title="التالي">التالي</button>
+        <button id="loopBtn" title="تكرار">تكرار</button>
+      </div>
+    </div>
+
+    <div class="section-title">قائمة الأغاني</div>
+    <div class="playlist" id="playlist"></div>
+
+    <div class="upload-box">
+      <label class="upload-label" for="audioFiles">إضافة أغاني من الهاتف (MP3 / WAV)</label>
+      <input type="file" id="audioFiles" accept="audio/*" multiple />
+    </div>
+
+    <p class="note">
+      للنشر الدائم للجميع على GitHub Pages، أضف روابط MP3 المباشرة داخل مصفوفة <strong>TRACKS</strong> في الكود (أو ارفع ملفات صوتية داخل المستودع).
+    </p>
+  </div>
+
+  <audio id="audio" preload="metadata"></audio>
+
+  <script>
+    // ضع هنا روابط الأغاني المباشرة (MP3) عند التجهيز للنشر النهائي
+    const TRACKS = [
+      // مثال:
+      // { title: "اسم الأغنية 1", artist: "حمو المرشدي", url: "https://example.com/song1.mp3" }
+    ];
+
+    const audio = document.getElementById("audio");
+    const playlistEl = document.getElementById("playlist");
+    const trackTitleEl = document.getElementById("trackTitle");
+    const trackArtistEl = document.getElementById("trackArtist");
+    const seekBar = document.getElementById("seekBar");
+    const currentTimeEl = document.getElementById("currentTime");
+    const durationEl = document.getElementById("duration");
+    const playBtn = document.getElementById("playBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const loopBtn = document.getElementById("loopBtn");
+    const fileInput = document.getElementById("audioFiles");
+
+    let currentIndex = 0;
+    let isLooping = false;
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec)) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function renderPlaylist() {
+      playlistEl.innerHTML = "";
+      if (TRACKS.length === 0) {
+        playlistEl.innerHTML = '<div class="note">لا توجد أغاني مضافة بعد. اضغط على "إضافة أغاني من الهاتف" بالأسفل للتجربة.</div>';
+        return;
+      }
+
+      TRACKS.forEach((track, idx) => {
+        const item = document.createElement("div");
+        item.className = "track-item" + (idx === currentIndex ? " playing" : "");
+        item.innerHTML = `<span>${idx + 1}. ${track.title}</span><span>${idx === currentIndex && !audio.paused ? "▶" : ""}</span>`;
+        item.onclick = () => loadTrack(idx, true);
+        playlistEl.appendChild(item);
+      });
+    }
+
+    function loadTrack(index, autoplay = false) {
+      if (!TRACKS.length) return;
+      currentIndex = (index + TRACKS.length) % TRACKS.length;
+      const track = TRACKS[currentIndex];
+      audio.src = track.url;
+      trackTitleEl.textContent = track.title;
+      trackArtistEl.textContent = track.artist || "حمو المرشدي";
+      renderPlaylist();
+      if (autoplay) {
+        audio.play().catch(() => {});
+      }
+    }
+
+    playBtn.onclick = () => {
+      if (!audio.src && TRACKS.length) loadTrack(0, false);
+      if (!audio.src) return;
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    };
+
+    prevBtn.onclick = () => loadTrack(currentIndex - 1, true);
+    nextBtn.onclick = () => loadTrack(currentIndex + 1, true);
+
+    loopBtn.onclick = () => {
+      isLooping = !isLooping;
+      audio.loop = isLooping;
+      loopBtn.classList.toggle("active", isLooping);
+    };
+
+    audio.onplay = () => {
+      playBtn.textContent = "إيقاف";
+      renderPlaylist();
+    };
+
+    audio.onpause = () => {
+      playBtn.textContent = "تشغيل";
+      renderPlaylist();
+    };
+
+    audio.ontimeupdate = () => {
+      if (!audio.duration) return;
+      seekBar.value = (audio.currentTime / audio.duration) * 100;
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+      durationEl.textContent = formatTime(audio.duration);
+    };
+
+    seekBar.oninput = () => {
+      if (!audio.duration) return;
+      audio.currentTime = (seekBar.value / 100) * audio.duration;
+    };
+
+    audio.onended = () => {
+      if (!isLooping) loadTrack(currentIndex + 1, true);
+    };
+
+    fileInput.onchange = (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const startIndex = TRACKS.length;
+      files.forEach((file) => {
+        TRACKS.push({
+          title: file.name.replace(/\.[^/.]+$/, ""),
+          artist: "حمو المرشدي",
+          url: URL.createObjectURL(file)
+        });
+      });
+      loadTrack(startIndex, true);
+    };
+
+    renderPlaylist();
+    if (TRACKS.length) loadTrack(0, false);
+  </script>
+</body>
+</html>
