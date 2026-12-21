@@ -251,8 +251,9 @@ jobs:
                       r.save(os.path.join(d, name), "PNG")
           EOF
 
-          # تحميل gradle-wrapper.jar الخاص بـ 8.7 لو مش موجود
+          # تحميل gradle-wrapper.jar و gradlew للنسخة 8.7.0
           curl -fsSL https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradle/wrapper/gradle-wrapper.jar -o "$APP_DIR/gradle/wrapper/gradle-wrapper.jar"
+          curl -fsSL https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradlew -o "$APP_DIR/gradlew"
 
           # إنشاء keystore وتوقيع APK نهائي
           keytool -genkeypair -v -keystore "$APP_DIR/hamo.keystore" -alias hamo \
