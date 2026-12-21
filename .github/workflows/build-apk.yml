@@ -1,4 +1,4 @@
-name: Build Hamo APK
+name: Build Hamo Native WebView APK
 
 on:
   push:
@@ -8,185 +8,257 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Setup Java 17
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Python dependencies
+      - name: Setup Python & Pillow
         run: |
-          pip install pillow
+          pip install -q pillow
 
-      - name: Setup Android SDK & Bubblewrap
+      - name: Setup Android SDK
         run: |
-          npm install -g @bubblewrap/cli
-          export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
-          mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
-          if [ ! -d "$ANDROID_SDK_ROOT/cmdline-tools/latest" ]; then
+          set -e
+          SDK_ROOT="/usr/local/lib/android/sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          if [ ! -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
             curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
             unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
-            mv /tmp/cmdtools/cmdline-tools "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+            rm -rf "$SDK_ROOT/cmdline-tools/latest"
+            mv /tmp/cmdtools/cmdline-tools "$SDK_ROOT/cmdline-tools/latest"
           fi
-          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" >/dev/null
 
-          JDK17_PATH="${JAVA_HOME_17_X64:-$JAVA_HOME}"
-          mkdir -p "$HOME/.bubblewrap"
-          cat <<EOF > "$HOME/.bubblewrap/config.json"
-          {
-            "jdkPath": "${JDK17_PATH}",
-            "androidSdkPath": "/usr/local/lib/android/sdk"
-          }
-          EOF
-          cat "$HOME/.bubblewrap/config.json"
-
-      - name: Prepare TWA project
+      - name: Create Native Android WebView App
         env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
           OWNER: ${{ github.repository_owner }}
           REPO: ${{ github.event.repository.name }}
         run: |
-          rm -rf /home/runner/work/_temp/hamo-android
-          mkdir -p /home/runner/work/_temp/hamo-android
-          cd /home/runner/work/_temp/hamo-android
+          set -e
+          APP_DIR="/tmp/hamo-webview-app"
+          rm -rf "$APP_DIR"
+          mkdir -p "$APP_DIR/app/src/main/java/com/hamo/player"
+          mkdir -p "$APP_DIR/app/src/main/res/layout"
+          mkdir -p "$APP_DIR/app/src/main/res/values"
+          mkdir -p "$APP_DIR/app/src/main/res/xml"
 
-          cat <<EOF > twa-manifest.json
-          {
-            "packageId": "com.${OWNER//-/_}.${REPO//-/_}.twa",
-            "host": "${OWNER}.github.io",
-            "name": "Hamo Player",
-            "launcherName": "Hamo",
-            "display": "standalone",
-            "themeColor": "#000000",
-            "navigationColor": "#000000",
-            "navigationColorDark": "#000000",
-            "navigationDividerColor": "#000000",
-            "navigationDividerColorDark": "#000000",
-            "backgroundColor": "#000000",
-            "enableNotifications": false,
-            "startUrl": "/${REPO}/",
-            "iconUrl": "https://${OWNER}.github.io/${REPO}/icon-512.png",
-            "maskableIconUrl": "https://${OWNER}.github.io/${REPO}/icon-512.png",
-            "monochromeIconUrl": "https://${OWNER}.github.io/${REPO}/icon-512.png",
-            "splashScreenFadeOutDuration": 300,
-            "signingKey": {
-              "path": "/home/runner/work/_temp/hamo-android/android.keystore",
-              "alias": "android"
-            },
-            "appVersionName": "1.0.0",
-            "appVersionCode": 1,
-            "shortcuts": [],
-            "generatorApp": "bubblewrap-cli",
-            "webManifestUrl": "https://${OWNER}.github.io/${REPO}/manifest.json",
-            "fallbackType": "customtabs",
-            "features": {},
-            "alphaDependencies": {
-              "enabled": false
-            },
-            "enableSiteSettingsShortcut": true,
-            "isChromeOSOnly": false,
-            "isMetaQuest": false,
-            "fullScopeUrl": "https://${OWNER}.github.io/${REPO}/",
-            "minSdkVersion": 21,
-            "orientation": "default",
-            "fingerprints": [],
-            "additionalTrustedOrigins": [],
-            "retainedBundles": [],
-            "protocolHandlers": [],
-            "fileHandlers": [],
-            "launchHandlerClientMode": "",
-            "displayOverride": []
+          cat <<EOF > "$APP_DIR/settings.gradle"
+          rootProject.name = "HamoPlayer"
+          include ':app'
+          EOF
+
+          cat <<EOF > "$APP_DIR/build.gradle"
+          buildscript {
+            repositories {
+              google()
+              mavenCentral()
+            }
+            dependencies {
+              classpath 'com.android.tools.build:gradle:8.2.2'
+            }
+          }
+          allprojects {
+            repositories {
+              google()
+              mavenCentral()
+            }
           }
           EOF
 
-          keytool -genkeypair -v \
-            -keystore /home/runner/work/_temp/hamo-android/android.keystore \
-            -alias android \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass android123 \
-            -keypass android123 \
-            -dname "CN=Hamo, OU=App, O=HamoPlayer, L=Cairo, S=Cairo, C=EG"
+          cat <<EOF > "$APP_DIR/app/build.gradle"
+          plugins {
+            id 'com.android.application'
+          }
+          android {
+            namespace 'com.hamo.player'
+            compileSdk 34
 
-          yes "android123" | bubblewrap update --skipPwaValidation
-          ls -la
+            defaultConfig {
+              applicationId "com.hamo.player"
+              minSdk 23
+              targetSdk 34
+              versionCode ${{ github.run_number }}
+              versionName "1.0.${{ github.run_number }}"
+            }
 
-      - name: Generate Hamo App Icons from icon-512.png
-        run: |
+            buildTypes {
+              release {
+                minifyEnabled false
+                proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+              }
+            }
+            compileOptions {
+              sourceCompatibility JavaVersion.VERSION_17
+              targetCompatibility JavaVersion.VERSION_17
+            }
+          }
+          dependencies {
+            implementation 'androidx.appcompat:appcompat:1.6.1'
+          }
+          EOF
+
+          cat <<EOF > "$APP_DIR/app/proguard-rules.pro"
+          EOF
+
+          cat <<EOF > "$APP_DIR/app/src/main/res/values/strings.xml"
+          <resources>
+            <string name="app_name">حمو المرشدي</string>
+          </resources>
+          EOF
+
+          cat <<EOF > "$APP_DIR/app/src/main/res/values/styles.xml"
+          <resources>
+            <style name="Theme.Hamo" parent="Theme.AppCompat.NoActionBar">
+              <item name="android:windowBackground">#0d0f14</item>
+              <item name="android:statusBarColor">#0d0f14</item>
+              <item name="android:navigationBarColor">#0d0f14</item>
+            </style>
+          </resources>
+          EOF
+
+          cat <<EOF > "$APP_DIR/app/src/main/res/layout/activity_main.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="#0d0f14">
+              <WebView
+                  android:id="@+id/webview"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent" />
+          </FrameLayout>
+          EOF
+
+          cat <<EOF > "$APP_DIR/app/src/main/AndroidManifest.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+            <application
+                android:label="@string/app_name"
+                android:icon="@mipmap/ic_launcher"
+                android:roundIcon="@mipmap/ic_launcher_round"
+                android:theme="@style/Theme.Hamo"
+                android:usesCleartextTraffic="true">
+              <activity
+                  android:name=".MainActivity"
+                  android:exported="true"
+                  android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+
+          cat <<EOF > "$APP_DIR/app/src/main/java/com/hamo/player/MainActivity.java"
+          package com.hamo.player;
+
+          import android.annotation.SuppressLint;
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.appcompat.app.AppCompatActivity;
+
+          public class MainActivity extends AppCompatActivity {
+            private WebView webView;
+
+            @SuppressLint("SetJavaScriptEnabled")
+            @Override
+            protected void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              setContentView(R.layout.activity_main);
+
+              webView = findViewById(R.id.webview);
+              WebSettings s = webView.getSettings();
+              s.setJavaScriptEnabled(true);
+              s.setDomStorageEnabled(true);
+              s.setMediaPlaybackRequiresUserGesture(false);
+              s.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+              webView.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                  view.loadUrl(url);
+                  return true;
+                }
+              });
+
+              String url = "https://${OWNER}.github.io/${REPO}/";
+              webView.loadUrl(url);
+            }
+
+            @Override
+            public void onBackPressed() {
+              if (webView != null && webView.canGoBack()) {
+                webView.goBack();
+              } else {
+                super.onBackPressed();
+              }
+            }
+          }
+          EOF
+
+          # توليد Gradle Wrapper سريع
+          gradle wrapper --gradle-version 8.2 --distribution-type bin --offline 2>/dev/null || gradle wrapper --gradle-version 8.2 --distribution-type bin
+
+          # توليد الأيقونات من icon-512.png
           python3 - <<'EOF'
           from PIL import Image
           import os
 
-          src = "icon-512.png"
-          if not os.path.exists(src):
-              src = "icon-192.png" if os.path.exists("icon-192.png") else None
-
+          repo = os.environ["GITHUB_WORKSPACE"]
+          src = next((p for p in [os.path.join(repo, "icon-512.png"), os.path.join(repo, "icon-192.png")] if os.path.exists(p)), None)
           if src:
-              base = Image.open(src).convert("RGBA")
-              w, h = base.size
-              min_dim = min(w, h)
-              left = (w - min_dim) / 2
-              top = (h - min_dim) / 2
-              right = (w + min_dim) / 2
-              bottom = (h + min_dim) / 2
-              base = base.crop((left, top, right, bottom))
-
-              sizes = {
-                  "mipmap-mdpi": 48,
-                  "mipmap-hdpi": 72,
-                  "mipmap-xhdpi": 96,
-                  "mipmap-xxhdpi": 144,
-                  "mipmap-xxxhdpi": 192,
-              }
-
-              res_root = "/home/runner/work/_temp/hamo-android/app/src/main/res"
+              im = Image.open(src).convert("RGBA")
+              side = min(im.size)
+              im = im.crop(((im.width - side)//2, (im.height - side)//2, (im.width + side)//2, (im.height + side)//2))
+              sizes = {"mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96, "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192}
+              base_res = "/tmp/hamo-webview-app/app/src/main/res"
               for folder, px in sizes.items():
-                  out_dir = os.path.join(res_root, folder)
-                  if os.path.isdir(out_dir):
-                      resized = base.resize((px, px), Image.Resampling.LANCZOS)
-                      for name in ("ic_launcher.png", "ic_launcher_round.png"):
-                          resized.save(os.path.join(out_dir, name), format="PNG")
-              print("Successfully generated all Hamo icons!")
-          else:
-              print("Error: No icon image found!")
+                  d = os.path.join(base_res, folder)
+                  os.makedirs(d, exist_ok=True)
+                  r = im.resize((px, px), Image.Resampling.LANCZOS)
+                  for name in ("ic_launcher.png", "ic_launcher_round.png"):
+                      r.save(os.path.join(d, name), "PNG")
           EOF
 
-      - name: Build & Sign APK with Gradle
-        working-directory: /home/runner/work/_temp/hamo-android
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-        run: |
+          # إنشاء keystore وتوقيع APK نهائي
+          keytool -genkeypair -v -keystore "$APP_DIR/hamo.keystore" -alias hamo \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass hamo1234 -keypass hamo1234 \
+            -dname "CN=HamoPlayer,O=Hamo,C=EG" >/dev/null
+
+          cd "$APP_DIR"
           chmod +x ./gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease --no-daemon
 
-          BUILD_TOOLS="/usr/local/lib/android/sdk/build-tools/34.0.0"
-          UNSIGNED_APK="/home/runner/work/_temp/hamo-android/app/build/outputs/apk/release/app-release-unsigned.apk"
-          ALIGNED_APK="/home/runner/work/_temp/hamo-android/app/build/outputs/apk/release/hamo-player-aligned.apk"
-          SIGNED_APK="/home/runner/work/_temp/hamo-android/app/build/outputs/apk/release/hamo-player-release.apk"
-          KEYSTORE="/home/runner/work/_temp/hamo-android/android.keystore"
+          SDK_TOOLS=$(find /usr/local/lib/android/sdk/build-tools -maxdepth 2 -name "apksigner" | sort -V | tail -n 1 | xargs dirname)
+          UNSIGNED=$(find "$APP_DIR/app/build/outputs/apk/release" -name "*.apk" | head -n 1)
+          "$SDK_TOOLS/zipalign" -f -p 4 "$UNSIGNED" "$APP_DIR/aligned.apk"
+          "$SDK_TOOLS/apksigner" sign --ks "$APP_DIR/hamo.keystore" --ks-key-alias hamo \
+            --ks-pass pass:hamo1234 --key-pass pass:hamo1234 \
+            --out "$APP_DIR/hamo-player-native.apk" "$APP_DIR/aligned.apk"
+          "$SDK_TOOLS/apksigner" verify "$APP_DIR/hamo-player-native.apk"
 
-          "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
-          "$BUILD_TOOLS/apksigner" sign \
-            --ks "$KEYSTORE" \
-            --ks-key-alias android \
-            --ks-pass pass:android123 \
-            --key-pass pass:android123 \
-            --out "$SIGNED_APK" \
-            "$ALIGNED_APK"
-          "$BUILD_TOOLS/apksigner" verify "$SIGNED_APK"
-
-      - name: Upload APK artifact
+      - name: Upload Native APK
         uses: actions/upload-artifact@v4
         with:
-          name: hamo-player-apk
-          path: /home/runner/work/_temp/hamo-android/app/build/outputs/apk/release/hamo-player-release.apk
+          name: hamo-player-native-apk
+          path: /tmp/hamo-webview-app/hamo-player-native.apk
