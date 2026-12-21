@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مشغل أغاني حمو المرشدي</title>
-  <link rel="manifest" href="manifest.json" /
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b0e14" />
   <style>
     :root {
       --bg: #0b0e14;
@@ -16,7 +17,10 @@
       --border: rgba(255, 255, 255, 0.08);
     }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
 
     body {
       margin: 0;
@@ -118,131 +122,109 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.15s ease;
     }
 
-    button:active { transform: scale(0.97); }
     button.primary {
       background: var(--accent);
-      color: #07130d;
+      color: #062015;
       border-color: transparent;
-    }
-    button.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .section-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 16px 0 8px;
-      color: var(--muted);
     }
 
     .playlist {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 250px;
-      overflow-y: auto;
+      margin-top: 14px;
     }
 
-    .track-item {
+    .item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 11px 13px;
+      padding: 12px 14px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.025);
+      background: rgba(255, 255, 255, 0.02);
       border: 1px solid var(--border);
       cursor: pointer;
     }
 
-    .track-item.playing {
+    .item.active {
       border-color: var(--accent);
       background: var(--accent-soft);
     }
 
-    .upload-box {
-      margin-top: 14px;
-      display: flex;
-      gap: 8px;
+    .item-title {
+      font-size: 14px;
+      font-weight: 600;
     }
 
-    .upload-label {
-      flex: 1;
-      text-align: center;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px dashed rgba(255, 255, 255, 0.22);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+    .item-sub {
+      font-size: 12px;
+      color: var(--muted);
     }
 
-    input[type="file"] { display: none; }
-
-    .note {
+    .status {
       margin-top: 12px;
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.6;
+      text-align: center;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="header">
-      <div class="badge">إصدار حصري</div>
+      <div class="badge">نسخة رسمية</div>
       <h1>حمو المرشدي</h1>
-      <p class="subtitle">مشغل الأغاني الرسمي — elshamynasser17-ops</p>
+      <p class="subtitle">مشغل الأغاني والمقاطع الصوتية</p>
     </div>
 
     <div class="now-playing">
-      <div class="track-title" id="trackTitle">اختر أغنية للبدء</div>
+      <div class="track-title" id="trackTitle">اختر مقطعاً للتشغيل</div>
       <div class="track-artist" id="trackArtist">حمو المرشدي</div>
-      <input type="range" id="seekBar" value="0" min="0" max="100" step="0.1" />
+      <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
       <div class="time-row">
         <span id="currentTime">00:00</span>
         <span id="duration">00:00</span>
       </div>
 
       <div class="controls">
-        <button id="prevBtn" title="السابق">السابق</button>
-        <button id="playBtn" class="primary" title="تشغيل/إيقاف">تشغيل</button>
-        <button id="nextBtn" title="التالي">التالي</button>
-        <button id="loopBtn" title="تكرار">تكرار</button>
+        <button id="prevBtn" type="button">السابق</button>
+        <button id="playBtn" class="primary" type="button">تشغيل</button>
+        <button id="nextBtn" type="button">التالي</button>
+        <button id="loopBtn" type="button">تكرار: إيقاف</button>
       </div>
     </div>
 
-    <div class="section-title">قائمة الأغاني</div>
     <div class="playlist" id="playlist"></div>
-
-    <div class="upload-box">
-      <label class="upload-label" for="audioFiles">إضافة أغاني من الهاتف (MP3 / WAV)</label>
-      <input type="file" id="audioFiles" accept="audio/*" multiple />
-    </div>
-
-    <p class="note">
-      للنشر الدائم للجميع على GitHub Pages، أضف روابط MP3 المباشرة داخل مصفوفة <strong>TRACKS</strong> في الكود (أو ارفع ملفات صوتية داخل المستودع).
-    </p>
+    <div class="status" id="statusText">جاهز للتشغيل</div>
   </div>
 
   <audio id="audio" preload="metadata"></audio>
 
   <script>
-    // ضع هنا روابط الأغاني المباشرة (MP3) عند التجهيز للنشر النهائي
-    const TRACKS = [
-      // مثال:
-      // { title: "اسم الأغنية 1", artist: "حمو المرشدي", url: "https://example.com/song1.mp3" }
+    const tracks = [
+      {
+        title: "مقطع 1 - حمو المرشدي",
+        artist: "حمو المرشدي",
+        url: ""
+      },
+      {
+        title: "مقطع 2 - حمو المرشدي",
+        artist: "حمو المرشدي",
+        url: ""
+      },
+      {
+        title: "مقطع 3 - حمو المرشدي",
+        artist: "حمو المرشدي",
+        url: ""
+      }
     ];
 
     const audio = document.getElementById("audio");
     const playlistEl = document.getElementById("playlist");
-    const trackTitleEl = document.getElementById("trackTitle");
-    const trackArtistEl = document.getElementById("trackArtist");
+    const trackTitle = document.getElementById("trackTitle");
+    const trackArtist = document.getElementById("trackArtist");
     const seekBar = document.getElementById("seekBar");
     const currentTimeEl = document.getElementById("currentTime");
     const durationEl = document.getElementById("duration");
@@ -250,13 +232,14 @@
     const prevBtn = document.getElementById("prevBtn");
     const nextBtn = document.getElementById("nextBtn");
     const loopBtn = document.getElementById("loopBtn");
-    const fileInput = document.getElementById("audioFiles");
+    const statusText = document.getElementById("statusText");
 
     let currentIndex = 0;
     let isLooping = false;
+    let isSeeking = false;
 
     function formatTime(sec) {
-      if (!Number.isFinite(sec)) return "00:00";
+      if (!Number.isFinite(sec) || sec < 0) return "00:00";
       const m = Math.floor(sec / 60);
       const s = Math.floor(sec % 60);
       return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
@@ -264,91 +247,122 @@
 
     function renderPlaylist() {
       playlistEl.innerHTML = "";
-      if (TRACKS.length === 0) {
-        playlistEl.innerHTML = '<div class="note">لا توجد أغاني مضافة بعد. اضغط على "إضافة أغاني من الهاتف" بالأسفل للتجربة.</div>';
+      tracks.forEach((track, idx) => {
+        const div = document.createElement("div");
+        div.className = "item" + (idx === currentIndex ? " active" : "");
+        div.innerHTML = `
+          <div>
+            <div class="item-title">${track.title}</div>
+            <div class="item-sub">${track.url ? "جاهز" : "أضف رابط الصوت في الكود"}</div>
+          </div>
+          <span>${idx === currentIndex && !audio.paused ? "❚❚" : "▶"}</span>
+        `;
+        div.addEventListener("click", () => loadTrack(idx, true));
+        playlistEl.appendChild(div);
+      });
+    }
+
+    function loadTrack(index, autoPlay = false) {
+      currentIndex = (index + tracks.length) % tracks.length;
+      const track = tracks[currentIndex];
+      trackTitle.textContent = track.title;
+      trackArtist.textContent = track.artist;
+      seekBar.value = 0;
+      currentTimeEl.textContent = "00:00";
+      durationEl.textContent = "00:00";
+
+      if (!track.url) {
+        audio.removeAttribute("src");
+        audio.load();
+        playBtn.textContent = "تشغيل";
+        statusText.textContent = "لم يتم إضافة رابط صوتي لهذا المقطع بعد";
+        renderPlaylist();
         return;
       }
 
-      TRACKS.forEach((track, idx) => {
-        const item = document.createElement("div");
-        item.className = "track-item" + (idx === currentIndex ? " playing" : "");
-        item.innerHTML = `<span>${idx + 1}. ${track.title}</span><span>${idx === currentIndex && !audio.paused ? "▶" : ""}</span>`;
-        item.onclick = () => loadTrack(idx, true);
-        playlistEl.appendChild(item);
-      });
-    }
-
-    function loadTrack(index, autoplay = false) {
-      if (!TRACKS.length) return;
-      currentIndex = (index + TRACKS.length) % TRACKS.length;
-      const track = TRACKS[currentIndex];
       audio.src = track.url;
-      trackTitleEl.textContent = track.title;
-      trackArtistEl.textContent = track.artist || "حمو المرشدي";
+      audio.load();
+      statusText.textContent = "جاري تحميل المقطع...";
       renderPlaylist();
-      if (autoplay) {
-        audio.play().catch(() => {});
+
+      if (autoPlay) {
+        audio.play().catch(() => {
+          statusText.textContent = "تعذر التشغيل التلقائي، اضغط تشغيل";
+        });
       }
     }
 
-    playBtn.onclick = () => {
-      if (!audio.src && TRACKS.length) loadTrack(0, false);
-      if (!audio.src) return;
-      if (audio.paused) audio.play().catch(() => {});
-      else audio.pause();
-    };
+    playBtn.addEventListener("click", () => {
+      if (!tracks[currentIndex].url) {
+        statusText.textContent = "ضع رابط MP3 داخل مصفوفة tracks أولاً";
+        return;
+      }
+      if (audio.paused) {
+        audio.play().catch(() => {
+          statusText.textContent = "تعذر تشغيل المقطع";
+        });
+      } else {
+        audio.pause();
+      }
+    });
 
-    prevBtn.onclick = () => loadTrack(currentIndex - 1, true);
-    nextBtn.onclick = () => loadTrack(currentIndex + 1, true);
+    prevBtn.addEventListener("click", () => loadTrack(currentIndex - 1, true));
+    nextBtn.addEventListener("click", () => loadTrack(currentIndex + 1, true));
 
-    loopBtn.onclick = () => {
+    loopBtn.addEventListener("click", () => {
       isLooping = !isLooping;
       audio.loop = isLooping;
-      loopBtn.classList.toggle("active", isLooping);
-    };
+      loopBtn.textContent = isLooping ? "تكرار: تشغيل" : "تكرار: إيقاف";
+    });
 
-    audio.onplay = () => {
-      playBtn.textContent = "إيقاف";
-      renderPlaylist();
-    };
+    audio.addEventListener("loadedmetadata", () => {
+      durationEl.textContent = formatTime(audio.duration);
+      statusText.textContent = "جاهز";
+    });
 
-    audio.onpause = () => {
-      playBtn.textContent = "تشغيل";
-      renderPlaylist();
-    };
-
-    audio.ontimeupdate = () => {
-      if (!audio.duration) return;
+    audio.addEventListener("timeupdate", () => {
+      if (isSeeking || !Number.isFinite(audio.duration)) return;
       seekBar.value = (audio.currentTime / audio.duration) * 100;
       currentTimeEl.textContent = formatTime(audio.currentTime);
-      durationEl.textContent = formatTime(audio.duration);
-    };
+    });
 
-    seekBar.oninput = () => {
-      if (!audio.duration) return;
-      audio.currentTime = (seekBar.value / 100) * audio.duration;
-    };
+    seekBar.addEventListener("input", () => {
+      isSeeking = true;
+      if (Number.isFinite(audio.duration)) {
+        currentTimeEl.textContent = formatTime((seekBar.value / 100) * audio.duration);
+      }
+    });
 
-    audio.onended = () => {
-      if (!isLooping) loadTrack(currentIndex + 1, true);
-    };
+    seekBar.addEventListener("change", () => {
+      if (Number.isFinite(audio.duration)) {
+        audio.currentTime = (seekBar.value / 100) * audio.duration;
+      }
+      isSeeking = false;
+    });
 
-    fileInput.onchange = (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const startIndex = TRACKS.length;
-      files.forEach((file) => {
-        TRACKS.push({
-          title: file.name.replace(/\.[^/.]+$/, ""),
-          artist: "حمو المرشدي",
-          url: URL.createObjectURL(file)
-        });
-      });
-      loadTrack(startIndex, true);
-    };
+    audio.addEventListener("play", () => {
+      playBtn.textContent = "إيقاف";
+      statusText.textContent = "قيد التشغيل";
+      renderPlaylist();
+    });
 
-    renderPlaylist();
-    if (TRACKS.length) loadTrack(0, false);
+    audio.addEventListener("pause", () => {
+      playBtn.textContent = "تشغيل";
+      statusText.textContent = "متوقف مؤقتاً";
+      renderPlaylist();
+    });
+
+    audio.addEventListener("ended", () => {
+      if (!isLooping) {
+        loadTrack(currentIndex + 1, true);
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      statusText.textContent = "خطأ في تحميل الملف الصوتي";
+    });
+
+    loadTrack(0, false);
   </script>
 </body>
 </html>
