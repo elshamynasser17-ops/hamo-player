@@ -41,11 +41,73 @@ jobs:
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
         run: |
           rm -rf /home/runner/work/_temp/hamo-android
           mkdir -p /home/runner/work/_temp/hamo-android
           cd /home/runner/work/_temp/hamo-android
-          yes "" | timeout 180 bubblewrap init --manifest="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/manifest.json" || true
+
+          cat <<EOF > twa-manifest.json
+          {
+            "packageId": "com.${OWNER//-/_}.${REPO//-/_}.twa",
+            "host": "${OWNER}.github.io",
+            "name": "Hamo Player",
+            "launcherName": "Hamo",
+            "display": "standalone",
+            "themeColor": "#000000",
+            "navigationColor": "#000000",
+            "navigationColorDark": "#000000",
+            "navigationDividerColor": "#000000",
+            "navigationDividerColorDark": "#000000",
+            "backgroundColor": "#000000",
+            "enableNotifications": false,
+            "startUrl": "/${REPO}/",
+            "iconUrl": "https://${OWNER}.github.io/${REPO}/icon-512.png",
+            "maskableIconUrl": "https://${OWNER}.github.io/${REPO}/icon-512.png",
+            "monochromeIconUrl": "https://${OWNER}.github.io/${REPO}/icon-512.png",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": {
+              "path": "/home/runner/work/_temp/hamo-android/android.keystore",
+              "alias": "android"
+            },
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://${OWNER}.github.io/${REPO}/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://${OWNER}.github.io/${REPO}/",
+            "minSdkVersion": 21,
+            "orientation": "default",
+            "fingerprints": [],
+            "additionalTrustedOrigins": [],
+            "retainedBundles": [],
+            "protocolHandlers": [],
+            "fileHandlers": [],
+            "launchHandlerClientMode": "",
+            "displayOverride": []
+          }
+          EOF
+
+          keytool -genkeypair -v \
+            -keystore /home/runner/work/_temp/hamo-android/android.keystore \
+            -alias android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass android123 \
+            -keypass android123 \
+            -dname "CN=Hamo, OU=App, O=HamoPlayer, L=Cairo, S=Cairo, C=EG"
+
+          printf "android123\nandroid123\n" | bubblewrap update --skipPwaValidation
           ls -la
 
       - name: Generate Hamo App Icons from icon-512.png
@@ -94,10 +156,6 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
-          if [ ! -f ./gradlew ]; then
-            echo "gradlew not found; bubblewrap init did not generate Android project"
-            exit 1
-          fi
           chmod +x ./gradlew
           ./gradlew assembleRelease
 
