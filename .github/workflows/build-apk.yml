@@ -4,10 +4,14 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
-    
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -18,26 +22,33 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Android SDK (direct)
+        run: |
+          set -e
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/cmdline-tools/bin:$ANDROID_HOME/platform-tools:$PATH
+          mkdir -p "$ANDROID_HOME"
+          yes | sdkmanager --licenses || true
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Create Android WebView project
         run: |
-          mkdir -p app/src/main/java/com/elshamynasser/hamoplayer
-          mkdir -p app/src/main/res/layout
-          mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/assets
+          set -e
+          WORKDIR="$RUNNER_TEMP/hamo-android"
+          rm -rf "$WORKDIR"
+          mkdir -p "$WORKDIR/app/src/main/java/com/hamo/player"
+          mkdir -p "$WORKDIR/app/src/main/res/layout"
+          mkdir -p "$WORKDIR/app/src/main/res/values"
+          mkdir -p "$WORKDIR/app/src/main/assets"
 
-          cp index.html app/src/main/assets/ 2>/dev/null || true
-          cp icon-512.png app/src/main/assets/ 2>/dev/null || true
-          cp *.mp3 app/src/main/assets/ 2>/dev/null || true
+          cp -r . "$WORKDIR/app/src/main/assets/" 2>/dev/null || true
+          rm -rf "$WORKDIR/app/src/main/assets/.git" "$WORKDIR/app/src/main/assets/.github"
 
-          cat << 'EOF' > settings.gradle
+          cat << 'EOF' > "$WORKDIR/settings.gradle"
           rootProject.name = "HamoPlayer"
           include ':app'
           EOF
 
-          cat << 'EOF' > build.gradle
+          cat << 'EOF' > "$WORKDIR/build.gradle"
           buildscript {
             repositories {
               google()
@@ -55,111 +66,49 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/build.gradle
+          cat << 'EOF' > "$WORKDIR/app/build.gradle"
           plugins {
             id 'com.android.application'
           }
+
           android {
-            namespace "com.elshamynasser.hamoplayer"
+            namespace 'com.hamo.player'
             compileSdk 34
+
             defaultConfig {
-              applicationId "com.elshamynasser.hamoplayer"
-              minSdk 23
+              applicationId "com.hamo.player"
+              minSdk 24
               targetSdk 34
               versionCode 1
               versionName "1.0"
             }
+
             buildTypes {
               release {
                 minifyEnabled false
+                signingConfig signingConfigs.debug
               }
             }
-          }
-          dependencies {
-            implementation 'androidx.appcompat:appcompat:1.6.1'
+
+            compileOptions {
+              sourceCompatibility JavaVersion.VERSION_17
+              targetCompatibility JavaVersion.VERSION_17
+            }
           }
           EOF
 
-          cat << 'EOF' > app/src/main/res/values/strings.xml
-          <resources>
-            <string name="app_name">حمو المرشدي</string>
-          </resources>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          cat << 'EOF' > "$WORKDIR/app/src/main/AndroidManifest.xml"
           <?xml version="1.0" encoding="utf-8"?>
-          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="#0c0c0e">
-            <WebView
-                android:id="@+id/webview"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-          </FrameLayout>
-          EOF
-
-          cat << 'EOF' > app/src/main/java/com/elshamynasser/hamoplayer/MainActivity.java
-          package com.elshamynasser.hamoplayer;
-
-          import android.annotation.SuppressLint;
-          import android.os.Bundle;
-          import android.webkit.WebResourceRequest;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import androidx.appcompat.app.AppCompatActivity;
-
-          public class MainActivity extends AppCompatActivity {
-            private WebView webView;
-
-            @SuppressLint("SetJavaScriptEnabled")
-            @Override
-            protected void onCreate(Bundle savedInstanceState) {
-              super.onCreate(savedInstanceState);
-              setContentView(R.layout.activity_main);
-
-              webView = findViewById(R.id.webview);
-              WebSettings s = webView.getSettings();
-              s.setJavaScriptEnabled(true);
-              s.setDomStorageEnabled(true);
-              s.setAllowFileAccess(true);
-              s.setAllowContentAccess(true);
-              s.setMediaPlaybackRequiresUserGesture(false);
-
-              webView.setWebViewClient(new WebViewClient() {
-                @Override
-                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                  String url = request.getUrl().toString();
-                  if (url.startsWith("file:///android_asset/")) return false;
-                  view.loadUrl(url);
-                  return true;
-                }
-              });
-
-              webView.loadUrl("file:///android_asset/index.html");
-            }
-
-            @Override
-            public void onBackPressed() {
-              if (webView != null && webView.canGoBack()) webView.goBack();
-              else super.onBackPressed();
-            }
-          }
-          EOF
-
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET" />
-            <uses-permission android:name="android.permission.WAKE_LOCK" />
             <application
-                android:label="@string/app_name"
-                android:usesCleartextTraffic="true"
-                android:theme="@style/Theme.AppCompat.NoActionBar">
+              android:label="@string/app_name"
+              android:usesCleartextTraffic="true"
+              android:theme="@style/Theme.AppCompat.NoActionBar">
               <activity
-                  android:name=".MainActivity"
-                  android:exported="true"
-                  android:configChanges="orientation|screenSize|keyboardHidden">
+                android:name=".MainActivity"
+                android:exported="true"
+                android:configChanges="orientation|screenSize|keyboardHidden">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN" />
                   <category android:name="android.intent.category.LAUNCHER" />
@@ -169,14 +118,79 @@ jobs:
           </manifest>
           EOF
 
-      - name: Generate Gradle Wrapper
-        run: gradle wrapper --gradle-version 8.5
+          cat << 'EOF' > "$WORKDIR/app/src/main/res/values/strings.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+            <string name="app_name">حمو المرشدي</string>
+          </resources>
+          EOF
 
-      - name: Build APK
-        run: ./gradlew assembleRelease
+          cat << 'EOF' > "$WORKDIR/app/src/main/res/values/styles.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+            <style name="Theme.AppCompat.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar" />
+          </resources>
+          EOF
 
-      - name: Upload APK
+          cat << 'EOF' > "$WORKDIR/app/src/main/res/layout/activity_main.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <WebView xmlns:android="http://schemas.android.com/apk/res/android"
+            android:id="@+id/webview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+          EOF
+
+          cat << 'EOF' > "$WORKDIR/app/src/main/java/com/hamo/player/MainActivity.java"
+          package com.hamo.player;
+
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.appcompat.app.AppCompatActivity;
+
+          public class MainActivity extends AppCompatActivity {
+            private WebView webView;
+
+            @Override
+            protected void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              setContentView(R.layout.activity_main);
+
+              webView = findViewById(R.id.webview);
+              WebSettings settings = webView.getSettings();
+              settings.setJavaScriptEnabled(true);
+              settings.setDomStorageEnabled(true);
+              settings.setMediaPlaybackRequiresUserGesture(false);
+
+              webView.setWebViewClient(new WebViewClient());
+              webView.loadUrl("file:///android_asset/index.html");
+            }
+
+            @Override
+            public void onBackPressed() {
+              if (webView != null && webView.canGoBack()) {
+                webView.goBack();
+              } else {
+                super.onBackPressed();
+              }
+            }
+          }
+          EOF
+
+          echo "sdk.dir=$ANDROID_HOME" > "$WORKDIR/local.properties"
+
+      - name: Build APK with Gradle
+        run: |
+          set -e
+          WORKDIR="$RUNNER_TEMP/hamo-android"
+          cd "$WORKDIR"
+          gradle assembleRelease --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp "$WORKDIR/app/build/outputs/apk/release/app-release.apk" "$GITHUB_WORKSPACE/dist/hamo-player.apk"
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: hamo-player-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: dist/hamo-player.apk
