@@ -22,6 +22,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-8.2.2
+
       - name: Setup Android SDK (direct)
         run: |
           set -e
@@ -39,6 +47,11 @@ jobs:
           mkdir -p "$WORKDIR/app/src/main/res/layout"
           mkdir -p "$WORKDIR/app/src/main/res/values"
           mkdir -p "$WORKDIR/app/src/main/assets"
+
+          if [ ! -f "index.html" ]; then
+            echo "Error: index.html not found in repository root"
+            exit 1
+          fi
 
           cp -r . "$WORKDIR/app/src/main/assets/" 2>/dev/null || true
           rm -rf "$WORKDIR/app/src/main/assets/.git" "$WORKDIR/app/src/main/assets/.github"
@@ -79,8 +92,8 @@ jobs:
               applicationId "com.hamo.player"
               minSdk 24
               targetSdk 34
-              versionCode 1
-              versionName "1.0"
+              versionCode 2
+              versionName "1.1"
             }
 
             buildTypes {
@@ -161,9 +174,11 @@ jobs:
               WebSettings settings = webView.getSettings();
               settings.setJavaScriptEnabled(true);
               settings.setDomStorageEnabled(true);
+              settings.setAllowFileAccess(true);
               settings.setMediaPlaybackRequiresUserGesture(false);
 
               webView.setWebViewClient(new WebViewClient());
+              webView.clearCache(true);
               webView.loadUrl("file:///android_asset/index.html");
             }
 
