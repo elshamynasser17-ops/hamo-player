@@ -55,6 +55,20 @@ jobs:
           mkdir -p android-app/app/src/main/res/mipmap-xxxhdpi
 
           cat << 'EOF' > android-app/settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
           rootProject.name = 'HamoPlayer'
           include ':app'
           EOF
@@ -66,20 +80,8 @@ jobs:
           EOF
 
           cat << 'EOF' > android-app/build.gradle
-          buildscript {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-              dependencies {
-                  classpath 'com.android.tools.build:gradle:8.7.2'
-              }
-          }
-          allprojects {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
+          plugins {
+              id 'com.android.application' version '8.7.2' apply false
           }
           EOF
 
@@ -469,7 +471,7 @@ jobs:
         shell: bash
         run: |
           cd android-app
-          ./gradlew assembleDebug --no-daemon --warning-mode=none
+          ./gradlew assembleDebug --no-daemon --stacktrace --warning-mode=none
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
