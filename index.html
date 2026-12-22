@@ -58,29 +58,6 @@
       display: none !important;
     }
 
-    /* الكلمة فقط: تظهر ثانيتين وتختفي */
-    .splash {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0d0b10;
-      transition: opacity 0.25s ease;
-    }
-    .splash.done {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .splash-word {
-      font-size: 36px;
-      font-weight: 900;
-      color: #ffffff;
-      letter-spacing: 0.5px;
-      text-shadow: 0 4px 24px rgba(242, 190, 66, 0.25);
-    }
-
     /* واجهة البداية قبل الأغاني */
     .home-screen {
       min-height: 100dvh;
@@ -407,11 +384,6 @@
   </style>
 </head>
 <body>
-  <!-- الكلمة فقط تظهر ثانيتين وتختفي -->
-  <div class="splash" id="splash">
-    <div class="splash-word">مجهول الحاكم</div>
-  </div>
-
   <!-- واجهة البداية قبل الأغاني -->
   <section class="home-screen" id="homeScreen">
     <div class="home-hex">
@@ -527,7 +499,6 @@
     const FAV_KEY = "hamo_favs_v1";
     const DEV_PHONE = "01207287542";
 
-    const splash = document.getElementById("splash");
     const homeScreen = document.getElementById("homeScreen");
     const songsScreen = document.getElementById("songsScreen");
     const openSongsBtn = document.getElementById("openSongsBtn");
@@ -549,18 +520,6 @@
     const nextBtn = document.getElementById("nextBtn");
     const repeatBtn = document.getElementById("repeatBtn");
     const eqWrap = document.getElementById("eqWrap");
-
-    let splashClosed = false;
-    function hideSplash() {
-      if (splashClosed) return;
-      splashClosed = true;
-      splash.classList.add("done");
-      setTimeout(() => splash.classList.add("hidden"), 260);
-    }
-
-    splash.addEventListener("click", hideSplash);
-    setTimeout(hideSplash, 2000);
-    window.addEventListener("load", () => setTimeout(hideSplash, 2000));
 
     openSongsBtn.addEventListener("click", () => {
       homeScreen.classList.add("hidden");
@@ -710,4 +669,45 @@
     searchInput.addEventListener("input", render);
     favFilterBtn.addEventListener("click", () => {
       onlyFavs = !onlyFavs;
-    
+      favFilterBtn.classList.toggle("active", onlyFavs);
+      render();
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      if (currentIndex < 0) {
+        playTrack(0);
+        return;
+      }
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) playTrack(currentIndex - 1);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < tracks.length - 1) playTrack(currentIndex + 1);
+    });
+
+    repeatBtn.addEventListener("click", () => {
+      repeatMode = !repeatMode;
+      audio.loop = repeatMode;
+      repeatBtn.classList.toggle("active", repeatMode);
+    });
+
+    seekBar.addEventListener("input", () => {
+      seeking = true;
+      if (audio.duration) {
+        curTime.textContent = fmt((seekBar.value / 1000) * audio.duration);
+      }
+    });
+
+    seekBar.addEventListener("change", () => {
+      if (audio.duration) {
+        audio.currentTime = (seekBar.value / 1000) * audio.duration;
+      }
+      seeking = false;
+    });
+
+ 
