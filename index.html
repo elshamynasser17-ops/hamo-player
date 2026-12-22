@@ -54,11 +54,6 @@
         );
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    /* واجهة البداية قبل الأغاني */
     .home-screen {
       min-height: 100dvh;
       padding: 24px 18px 36px;
@@ -124,8 +119,11 @@
       border-radius: 14px;
       padding: 16px;
       text-align: center;
-      display: grid;
+      display: none;
       gap: 10px;
+    }
+    .dev-card.open {
+      display: grid;
     }
     .dev-name {
       font-size: 16px;
@@ -162,10 +160,17 @@
       min-height: 16px;
     }
 
-    /* شاشة الأغاني */
     .songs-screen {
+      display: none;
       padding-bottom: 138px;
     }
+    .songs-screen.active {
+      display: block;
+    }
+    .home-screen.hidden {
+      display: none;
+    }
+
     .hero {
       position: relative;
       padding: 14px 16px 12px;
@@ -384,7 +389,6 @@
   </style>
 </head>
 <body>
-  <!-- واجهة البداية قبل الأغاني -->
   <section class="home-screen" id="homeScreen">
     <div class="home-hex">
       <div class="home-hex-frame">
@@ -394,23 +398,22 @@
     <h1 class="home-title">حمو المرشدي</h1>
 
     <div class="home-actions">
-      <button class="main-btn songs" id="openSongsBtn" type="button">الأغاني</button>
-      <button class="main-btn" id="toggleDevBtn" type="button">المطور</button>
+      <button class="main-btn songs" id="openSongsBtn" type="button" onclick="showSongs()">الأغاني</button>
+      <button class="main-btn" id="toggleDevBtn" type="button" onclick="toggleDev()">المطور</button>
     </div>
 
-    <div class="dev-card hidden" id="devCard">
+    <div class="dev-card" id="devCard">
       <div class="dev-name">مجهول الحاكم</div>
       <div class="dev-phone" id="devPhone">01207287542</div>
       <div class="dev-btns">
-        <button class="mini-btn" id="copyPhoneBtn" type="button">نسخ الرقم</button>
+        <button class="mini-btn" id="copyPhoneBtn" type="button" onclick="copyPhone()">نسخ الرقم</button>
         <a class="mini-btn" href="https://wa.me/201207287542" target="_blank" rel="noopener">واتساب</a>
       </div>
       <div class="copy-msg" id="copyMsg"></div>
     </div>
   </section>
 
-  <!-- واجهة الأغاني -->
-  <div class="songs-screen hidden" id="songsScreen">
+  <div class="songs-screen" id="songsScreen">
     <section class="hero">
       <div class="eq-wrap" id="eqWrap" aria-hidden="true"></div>
       <div class="hex-box">
@@ -422,7 +425,7 @@
     </section>
 
     <div class="sub-bar">
-      <button id="backHomeBtn" class="back-btn" type="button">الرئيسية</button>
+      <button id="backHomeBtn" class="back-btn" type="button" onclick="showHome()">الرئيسية</button>
       <input id="searchInput" type="search" placeholder="ابحث في 45 أغنية..." />
       <button id="favFilterBtn" class="fav-filter" type="button">♥ المفضلة</button>
     </div>
@@ -501,12 +504,34 @@
 
     const homeScreen = document.getElementById("homeScreen");
     const songsScreen = document.getElementById("songsScreen");
-    const openSongsBtn = document.getElementById("openSongsBtn");
-    const toggleDevBtn = document.getElementById("toggleDevBtn");
-    const backHomeBtn = document.getElementById("backHomeBtn");
     const devCard = document.getElementById("devCard");
-    const copyPhoneBtn = document.getElementById("copyPhoneBtn");
     const copyMsg = document.getElementById("copyMsg");
+
+    function showSongs() {
+      homeScreen.classList.add("hidden");
+      songsScreen.classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function showHome() {
+      songsScreen.classList.remove("active");
+      homeScreen.classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
+
+    function toggleDev() {
+      devCard.classList.toggle("open");
+      copyMsg.textContent = "";
+    }
+
+    async function copyPhone() {
+      try {
+        await navigator.clipboard.writeText(DEV_PHONE);
+        copyMsg.textContent = "تم نسخ الرقم";
+      } catch {
+        copyMsg.textContent = DEV_PHONE;
+      }
+    }
 
     const audio = document.getElementById("audio");
     const listEl = document.getElementById("list");
@@ -520,32 +545,6 @@
     const nextBtn = document.getElementById("nextBtn");
     const repeatBtn = document.getElementById("repeatBtn");
     const eqWrap = document.getElementById("eqWrap");
-
-    openSongsBtn.addEventListener("click", () => {
-      homeScreen.classList.add("hidden");
-      songsScreen.classList.remove("hidden");
-      window.scrollTo(0, 0);
-    });
-
-    backHomeBtn.addEventListener("click", () => {
-      songsScreen.classList.add("hidden");
-      homeScreen.classList.remove("hidden");
-      window.scrollTo(0, 0);
-    });
-
-    toggleDevBtn.addEventListener("click", () => {
-      devCard.classList.toggle("hidden");
-      copyMsg.textContent = "";
-    });
-
-    copyPhoneBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(DEV_PHONE);
-        copyMsg.textContent = "تم نسخ الرقم";
-      } catch {
-        copyMsg.textContent = DEV_PHONE;
-      }
-    });
 
     const tracks = Array.from({ length: TOTAL }, (_, i) => ({
       index: i,
@@ -710,4 +709,11 @@
       seeking = false;
     });
 
- 
+    audio.addEventListener("timeupdate", () => {
+      if (!seeking && audio.duration) {
+        seekBar.value = Math.floor((audio.currentTime / audio.duration) * 1000);
+        curTime.textContent = fmt(audio.currentTime);
+        durTime.textContent = fmt(audio.duration);
+      }
+    });
+
