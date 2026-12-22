@@ -41,7 +41,7 @@ jobs:
 
           "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Create Android WebView project with background audio notification
+      - name: Create Android WebView project
         shell: bash
         run: |
           set -e
@@ -98,8 +98,8 @@ jobs:
                   applicationId 'com.hamo.player'
                   minSdk 24
                   targetSdk 34
-                  versionCode 4
-                  versionName '1.3'
+                  versionCode 1
+                  versionName '1.0'
               }
 
               buildTypes {
@@ -133,8 +133,6 @@ jobs:
               implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
               implementation 'androidx.appcompat:appcompat:1.6.1'
               implementation 'androidx.core:core:1.12.0'
-              implementation 'androidx.activity:activity:1.8.2'
-              implementation 'androidx.fragment:fragment:1.6.2'
           }
           EOF
 
@@ -165,13 +163,9 @@ jobs:
 
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.WAKE_LOCK" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
               <application
                   android:allowBackup="true"
-                  android:enableOnBackInvokedCallback="false"
                   android:icon="@mipmap/ic_launcher"
                   android:roundIcon="@mipmap/ic_launcher_round"
                   android:label="@string/app_name"
@@ -188,152 +182,20 @@ jobs:
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
-
-                  <service
-                      android:name=".PlayerNotificationService"
-                      android:exported="false"
-                      android:foregroundServiceType="mediaPlayback" />
               </application>
 
           </manifest>
           EOF
 
-          cat << 'EOF' > android-app/app/src/main/java/com/hamo/player/PlayerNotificationService.java
-          package com.hamo.player;
-
-          import android.app.Notification;
-          import android.app.NotificationChannel;
-          import android.app.NotificationManager;
-          import android.app.PendingIntent;
-          import android.app.Service;
-          import android.content.Intent;
-          import android.os.Build;
-          import android.os.IBinder;
-
-          import androidx.core.app.NotificationCompat;
-
-          public class PlayerNotificationService extends Service {
-
-              public static final String CHANNEL_ID = "hamo_playback_channel";
-              public static final int NOTIF_ID = 1045;
-
-              public static final String ACTION_UPDATE = "com.hamo.player.UPDATE";
-              public static final String ACTION_TOGGLE = "com.hamo.player.TOGGLE";
-              public static final String ACTION_NEXT = "com.hamo.player.NEXT";
-              public static final String ACTION_PREV = "com.hamo.player.PREV";
-              public static final String ACTION_STOP = "com.hamo.player.STOP";
-
-              public static MainActivity activityRef;
-
-              @Override
-              public void onCreate() {
-                  super.onCreate();
-                  createChannel();
-              }
-
-              @Override
-              public int onStartCommand(Intent intent, int flags, int startId) {
-                  String title = "حمو المرشدي";
-                  boolean playing = false;
-
-                  if (intent != null) {
-                      String action = intent.getAction();
-                      MainActivity act = activityRef;
-                      if (ACTION_TOGGLE.equals(action) && act != null) {
-                          act.runOnUiThread(() -> act.evalJs("window.hamoMedia && window.hamoMedia.toggle && window.hamoMedia.toggle()"));
-                      } else if (ACTION_NEXT.equals(action) && act != null) {
-                          act.runOnUiThread(() -> act.evalJs("window.hamoMedia && window.hamoMedia.next && window.hamoMedia.next()"));
-                      } else if (ACTION_PREV.equals(action) && act != null) {
-                          act.runOnUiThread(() -> act.evalJs("window.hamoMedia && window.hamoMedia.prev && window.hamoMedia.prev()"));
-                      } else if (ACTION_STOP.equals(action)) {
-                          try {
-                              stopForeground(true);
-                          } catch (Throwable ignored) {}
-                          stopSelf();
-                          return START_NOT_STICKY;
-                      }
-
-                      String extraTitle = intent.getStringExtra("title");
-                      if (extraTitle != null && !extraTitle.isEmpty()) {
-                          title = extraTitle;
-                      }
-                      playing = intent.getBooleanExtra("playing", false);
-                  }
-
-                  Notification notif = buildNotification(title, playing);
-                  try {
-                      startForeground(NOTIF_ID, notif);
-                  } catch (Throwable ignored) {
-                      try {
-                          NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                          if (nm != null) nm.notify(NOTIF_ID, notif);
-                      } catch (Throwable ignored2) {}
-                  }
-                  return START_STICKY;
-              }
-
-              private Notification buildNotification(String title, boolean playing) {
-                  Intent openIntent = new Intent(this, MainActivity.class);
-                  openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                  PendingIntent openPi = PendingIntent.getActivity(
-                          this, 0, openIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
-                  );
-
-                  return new NotificationCompat.Builder(this, CHANNEL_ID)
-                          .setContentTitle(title)
-                          .setContentText("حمو المرشدي • 56 أغنية")
-                          .setSmallIcon(android.R.drawable.ic_media_play)
-                          .setContentIntent(openPi)
-                          .setOngoing(playing)
-                          .setOnlyAlertOnce(true)
-                          .addAction(android.R.drawable.ic_media_previous, "السابق", servicePi(1, ACTION_PREV))
-                          .addAction(
-                                  playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
-                                  playing ? "إيقاف" : "تشغيل",
-                                  servicePi(2, ACTION_TOGGLE)
-                          )
-                          .addAction(android.R.drawable.ic_media_next, "التالي", servicePi(3, ACTION_NEXT))
-                          .build();
-              }
-
-              private PendingIntent servicePi(int reqCode, String action) {
-                  Intent i = new Intent(this, PlayerNotificationService.class);
-                  i.setAction(action);
-                  return PendingIntent.getService(
-                          this, reqCode, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
-                  );
-              }
-
-              private void createChannel() {
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                      NotificationChannel ch = new NotificationChannel(
-                              CHANNEL_ID, "تشغيل الأغاني", NotificationManager.IMPORTANCE_LOW
-                      );
-                      NotificationManager nm = getSystemService(NotificationManager.class);
-                      if (nm != null) nm.createNotificationChannel(ch);
-                  }
-              }
-
-              @Override
-              public IBinder onBind(Intent intent) {
-                  return null;
-              }
-          }
-          EOF
-
           cat << 'EOF' > android-app/app/src/main/java/com/hamo/player/MainActivity.java
           package com.hamo.player;
 
-          import android.Manifest;
           import android.annotation.SuppressLint;
           import android.content.Intent;
-          import android.content.pm.PackageManager;
           import android.graphics.Color;
           import android.net.Uri;
-          import android.os.Build;
           import android.os.Bundle;
           import android.view.View;
-          import android.webkit.JavascriptInterface;
           import android.webkit.WebChromeClient;
           import android.webkit.WebResourceError;
           import android.webkit.WebResourceRequest;
@@ -342,26 +204,16 @@ jobs:
           import android.webkit.WebViewClient;
 
           import androidx.appcompat.app.AppCompatActivity;
-          import androidx.core.app.ActivityCompat;
-          import androidx.core.content.ContextCompat;
 
           public class MainActivity extends AppCompatActivity {
 
               private static final String TARGET_URL = "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/";
-              private static final int REQ_NOTIF = 701;
-
               private WebView webView;
-              private String lastTitle = "";
-              private Boolean lastPlaying = null;
-              private boolean isDestroyed = false;
 
-              @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
+              @SuppressLint("SetJavaScriptEnabled")
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  PlayerNotificationService.activityRef = this;
-
-                  requestNotificationPermissionIfNeeded();
 
                   webView = new WebView(this);
                   webView.setBackgroundColor(Color.parseColor("#121014"));
@@ -378,8 +230,6 @@ jobs:
                   settings.setDisplayZoomControls(false);
                   settings.setLoadWithOverviewMode(true);
                   settings.setUseWideViewPort(true);
-
-                  webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
 
                   webView.setWebChromeClient(new WebChromeClient());
                   webView.setWebViewClient(new WebViewClient() {
@@ -428,27 +278,6 @@ jobs:
                   return true;
               }
 
-              public void evalJs(String js) {
-                  if (!isDestroyed && webView != null) {
-                      try {
-                          webView.evaluateJavascript(js, null);
-                      } catch (Throwable ignored) {}
-                  }
-              }
-
-              private void requestNotificationPermissionIfNeeded() {
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                              != PackageManager.PERMISSION_GRANTED) {
-                          ActivityCompat.requestPermissions(
-                                  this,
-                                  new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                                  REQ_NOTIF
-                          );
-                      }
-                  }
-              }
-
               @Override
               public void onBackPressed() {
                   if (webView != null && webView.canGoBack()) {
@@ -460,42 +289,12 @@ jobs:
 
               @Override
               protected void onDestroy() {
-                  isDestroyed = true;
-                  if (PlayerNotificationService.activityRef == this) {
-                      PlayerNotificationService.activityRef = null;
-                  }
                   if (webView != null) {
-                      try {
-                          webView.stopLoading();
-                          webView.destroy();
-                      } catch (Throwable ignored) {}
+                      webView.stopLoading();
+                      webView.destroy();
                       webView = null;
                   }
                   super.onDestroy();
-              }
-
-              public class AndroidBridge {
-                  @JavascriptInterface
-                  public void onMediaState(String title, boolean playing) {
-                      if (isDestroyed) return;
-                      String safeTitle = title != null ? title : "حمو المرشدي";
-                      if (safeTitle.equals(lastTitle) && lastPlaying != null && lastPlaying == playing) {
-                          return;
-                      }
-                      lastTitle = safeTitle;
-                      lastPlaying = playing;
-
-                      runOnUiThread(() -> {
-                          if (isDestroyed) return;
-                          try {
-                              Intent i = new Intent(MainActivity.this, PlayerNotificationService.class);
-                              i.setAction(PlayerNotificationService.ACTION_UPDATE);
-                              i.putExtra("title", safeTitle);
-                              i.putExtra("playing", playing);
-                              ContextCompat.startForegroundService(MainActivity.this, i);
-                          } catch (Throwable ignored) {}
-                      });
-                  }
               }
           }
           EOF
@@ -517,14 +316,7 @@ jobs:
         run: |
           cd android-app
           rm -rf .gradle app/build
-          set +e
-          ./gradlew assembleDebug --no-daemon --warning-mode=none > /tmp/gradle.log 2>&1
-          CODE=$?
-          set -e
-          if [ $CODE -ne 0 ]; then
-            grep -nE "Duplicate class|FAILURE:|Execution failed|Caused by:|> Task" /tmp/gradle.log | tail -n 35 || tail -n 35 /tmp/gradle.log
-            exit $CODE
-          fi
+          ./gradlew assembleDebug --no-daemon --warning-mode=none
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
