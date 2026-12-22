@@ -54,95 +54,174 @@
         );
     }
 
+    /* واجهة البداية (نفس أسلوب الصورة + زرار المطور) */
     .home-screen {
       min-height: 100dvh;
-      padding: 24px 18px 36px;
+      padding: 28px 16px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 18px;
     }
-    .home-hex {
-      position: relative;
-      width: 156px;
-      height: 170px;
-      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.7));
+
+    .home-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
     }
-    .home-hex-frame {
+
+    .home-hex-wrap {
+      position: relative;
+      width: 224px;
+      height: 244px;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.72));
+    }
+
+    .home-hex-wave {
       width: 100%;
       height: 100%;
-      background: linear-gradient(135deg, #f5f3f0, #d6b679 55%, #e25536);
-      clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
-      padding: 4px;
+      padding: 12px;
+      background:
+        repeating-conic-gradient(
+          from 0deg,
+          rgba(255, 255, 255, 0.85) 0deg 2deg,
+          transparent 2deg 6deg
+        );
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
+      border-radius: 50%;
+      opacity: 0.85;
     }
+
+    .home-hex-ring {
+      position: absolute;
+      inset: 10px;
+      background: #ffffff;
+      clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+      padding: 5px;
+    }
+
     .home-hex-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center top;
       clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
-      background: #1f1c24;
+      background: #5b1d24;
     }
+
+    .home-badge {
+      position: absolute;
+      right: 20px;
+      bottom: 24px;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #ff2756;
+      border: 4px dashed #ffffff;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-size: 28px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    }
+
     .home-title {
-      margin: 0;
-      font-size: 26px;
+      margin: 4px 0 0;
+      font-size: 32px;
       font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
     }
-    .home-actions {
+
+    .home-panel {
       width: 100%;
-      max-width: 360px;
+      max-width: 420px;
       display: grid;
       gap: 12px;
-      margin-top: 6px;
     }
-    .main-btn {
+
+    .menu-grid {
       width: 100%;
-      min-height: 58px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
+      background: #f1f0ec;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .menu-cell {
+      border: 0;
+      background: transparent;
+      color: #19181d;
+      padding: 18px 12px;
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       font-size: 19px;
       font-weight: 700;
+      line-height: 1.25;
       cursor: pointer;
-      color: #fff;
-      background: rgba(28, 25, 33, 0.9);
+      text-align: center;
     }
-    .main-btn.songs {
-      background: linear-gradient(135deg, #e25536, #b8371d);
-      border-color: rgba(242, 190, 66, 0.55);
+
+    .menu-cell:nth-child(odd) {
+      border-left: 1px solid rgba(0, 0, 0, 0.14);
     }
+    .menu-cell:nth-child(-n+2) {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+    }
+
+    .ic-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .ic-play { color: #0f9d76; font-size: 20px; }
+    .ic-heart { color: #e2472b; font-size: 22px; }
+    .ic-star { color: #d8a31a; font-size: 22px; }
+    .ic-rate { color: #19181d; font-size: 20px; font-weight: 900; }
+
+    .dev-btn {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 14px;
+      border: 1px solid rgba(242, 190, 66, 0.45);
+      background: rgba(25, 22, 30, 0.94);
+      color: var(--play);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .dev-card {
       width: 100%;
-      max-width: 360px;
-      background: rgba(22, 20, 26, 0.92);
-      border: 1px solid rgba(242, 190, 66, 0.35);
+      background: rgba(22, 20, 26, 0.95);
+      border: 1px solid rgba(242, 190, 66, 0.4);
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px;
       text-align: center;
       display: none;
       gap: 10px;
     }
-    .dev-card.open {
-      display: grid;
-    }
-    .dev-name {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--play);
-    }
-    .dev-phone {
-      font-size: 21px;
-      font-weight: 800;
-      direction: ltr;
-      letter-spacing: 1px;
-    }
-    .dev-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .dev-card.open { display: grid; }
+    .dev-name { font-size: 15px; font-weight: 700; color: var(--play); }
+    .dev-phone { font-size: 21px; font-weight: 800; direction: ltr; letter-spacing: 1px; }
+    .dev-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .mini-btn {
-      min-height: 42px;
+      min-height: 40px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #24202b;
@@ -154,22 +233,53 @@
       display: grid;
       place-items: center;
     }
-    .copy-msg {
-      font-size: 12px;
-      color: #86efac;
-      min-height: 16px;
+    .copy-msg { font-size: 12px; color: #86efac; min-height: 16px; }
+
+    .privacy-btn {
+      border: 0;
+      background: transparent;
+      color: #e6e3de;
+      font-size: 17px;
+      font-style: italic;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 6px 12px;
     }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: #1c1922;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      text-align: center;
+    }
+    .modal-box h2 { margin: 0; font-size: 19px; color: var(--play); }
+    .modal-box p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+
+    /* شاشة الأغاني */
     .songs-screen {
       display: none;
       padding-bottom: 138px;
     }
-    .songs-screen.active {
-      display: block;
-    }
-    .home-screen.hidden {
-      display: none;
-    }
+    .songs-screen.active { display: block; }
+    .home-screen.hidden { display: none; }
 
     .hero {
       position: relative;
@@ -283,10 +393,7 @@
       background: rgba(226, 85, 54, 0.25);
       color: #ffd6cc;
     }
-    .list {
-      display: flex;
-      flex-direction: column;
-    }
+    .list { display: flex; flex-direction: column; }
     .row {
       display: grid;
       grid-template-columns: 54px 1fr 56px;
@@ -296,9 +403,7 @@
       border-bottom: 1px solid var(--border);
       backdrop-filter: blur(4px);
     }
-    .row.active {
-      background: var(--row-active);
-    }
+    .row.active { background: var(--row-active); }
     .heart-btn, .play-btn {
       height: 100%;
       min-height: 68px;
@@ -314,9 +419,7 @@
       font-size: 26px;
       color: #ffffff;
     }
-    .heart-btn.liked {
-      color: var(--heart);
-    }
+    .heart-btn.liked { color: var(--heart); }
     .title-cell {
       padding: 8px 14px;
       min-width: 0;
@@ -336,9 +439,7 @@
       font-size: 22px;
       color: #ffffff;
     }
-    .row.active .play-btn {
-      color: var(--play);
-    }
+    .row.active .play-btn { color: var(--play); }
     .player {
       position: fixed;
       left: 0;
@@ -380,38 +481,72 @@
       display: grid;
       place-items: center;
     }
-    .ctrl-btn:last-child {
-      border-left: 0;
-    }
-    .ctrl-btn.active {
-      color: var(--play);
-    }
+    .ctrl-btn:last-child { border-left: 0; }
+    .ctrl-btn.active { color: var(--play); }
   </style>
 </head>
 <body>
   <section class="home-screen" id="homeScreen">
-    <div class="home-hex">
-      <div class="home-hex-frame">
-        <img class="home-hex-img" src="./icon-512.png" alt="حمو المرشدي" onerror="this.src='./icon-192.png'" />
+    <div class="home-top">
+      <div class="home-hex-wrap">
+        <div class="home-hex-wave" aria-hidden="true"></div>
+        <div class="home-hex-ring">
+          <img class="home-hex-img" src="./icon-512.png" alt="حمو المرشدي" onerror="this.src='./icon-192.png'" />
+        </div>
+        <div class="home-badge" aria-hidden="true">♫</div>
+      </div>
+      <h1 class="home-title">حمو المرشدي</h1>
+    </div>
+
+    <div class="home-panel">
+      <div class="menu-grid">
+        <button class="menu-cell" type="button" onclick="openSongs(false)">
+          <span class="ic-circle"><span class="ic-play">▶</span></span>
+          <span>بدأ الاستماع</span>
+        </button>
+
+        <button class="menu-cell" type="button" onclick="openSongs(true)">
+          <span class="ic-circle"><span class="ic-heart">♥</span></span>
+          <span>قائمتي<br />المفضلة</span>
+        </button>
+
+        <button class="menu-cell" type="button" onclick="openModal('apps')">
+          <span class="ic-circle"><span class="ic-star">★</span></span>
+          <span>تطبيقاتنا</span>
+        </button>
+
+        <button class="menu-cell" type="button" onclick="openModal('rate')">
+          <span class="ic-circle"><span class="ic-rate">⊞</span></span>
+          <span>قيمنا + تعليق</span>
+        </button>
+      </div>
+
+      <button class="dev-btn" type="button" onclick="toggleDev()">المطور</button>
+
+      <div class="dev-card" id="devCard">
+        <div class="dev-name">مجهول الحاكم</div>
+        <div class="dev-phone">01207287542</div>
+        <div class="dev-btns">
+          <button class="mini-btn" type="button" onclick="copyPhone()">نسخ الرقم</button>
+          <a class="mini-btn" href="https://wa.me/201207287542" target="_blank" rel="noopener">واتساب</a>
+        </div>
+        <div class="copy-msg" id="copyMsg"></div>
       </div>
     </div>
-    <h1 class="home-title">حمو المرشدي</h1>
 
-    <div class="home-actions">
-      <button class="main-btn songs" id="openSongsBtn" type="button" onclick="showSongs()">الأغاني</button>
-      <button class="main-btn" id="toggleDevBtn" type="button" onclick="toggleDev()">المطور</button>
-    </div>
-
-    <div class="dev-card" id="devCard">
-      <div class="dev-name">مجهول الحاكم</div>
-      <div class="dev-phone" id="devPhone">01207287542</div>
-      <div class="dev-btns">
-        <button class="mini-btn" id="copyPhoneBtn" type="button" onclick="copyPhone()">نسخ الرقم</button>
-        <a class="mini-btn" href="https://wa.me/201207287542" target="_blank" rel="noopener">واتساب</a>
-      </div>
-      <div class="copy-msg" id="copyMsg"></div>
-    </div>
+    <button class="privacy-btn" type="button" onclick="openModal('privacy')">
+      <span>🔒</span>
+      <span>Privacy Policy</span>
+    </button>
   </section>
+
+  <div class="modal-backdrop" id="infoModal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <h2 id="modalTitle"></h2>
+      <p id="modalBody"></p>
+      <button class="mini-btn" type="button" onclick="closeModal()">إغلاق</button>
+    </div>
+  </div>
 
   <div class="songs-screen" id="songsScreen">
     <section class="hero">
@@ -506,10 +641,35 @@
     const songsScreen = document.getElementById("songsScreen");
     const devCard = document.getElementById("devCard");
     const copyMsg = document.getElementById("copyMsg");
+    const infoModal = document.getElementById("infoModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
 
-    function showSongs() {
+    const audio = document.getElementById("audio");
+    const listEl = document.getElementById("list");
+    const searchInput = document.getElementById("searchInput");
+    const favFilterBtn = document.getElementById("favFilterBtn");
+    const seekBar = document.getElementById("seekBar");
+    const curTime = document.getElementById("curTime");
+    const durTime = document.getElementById("durTime");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const repeatBtn = document.getElementById("repeatBtn");
+    const eqWrap = document.getElementById("eqWrap");
+
+    let favs = new Set(loadFavs());
+    let onlyFavs = false;
+    let currentIndex = -1;
+    let repeatMode = false;
+    let seeking = false;
+
+    function openSongs(favOnly) {
+      onlyFavs = Boolean(favOnly);
+      favFilterBtn.classList.toggle("active", onlyFavs);
       homeScreen.classList.add("hidden");
       songsScreen.classList.add("active");
+      render();
       window.scrollTo(0, 0);
     }
 
@@ -533,187 +693,10 @@
       }
     }
 
-    const audio = document.getElementById("audio");
-    const listEl = document.getElementById("list");
-    const searchInput = document.getElementById("searchInput");
-    const favFilterBtn = document.getElementById("favFilterBtn");
-    const seekBar = document.getElementById("seekBar");
-    const curTime = document.getElementById("curTime");
-    const durTime = document.getElementById("durTime");
-    const playPauseBtn = document.getElementById("playPauseBtn");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const repeatBtn = document.getElementById("repeatBtn");
-    const eqWrap = document.getElementById("eqWrap");
-
-    const tracks = Array.from({ length: TOTAL }, (_, i) => ({
-      index: i,
-      num: i + 1,
-      title: TRACK_TITLES[i + 1],
-      src: `./t${i + 1}.mp3`
-    }));
-
-    let favs = new Set(loadFavs());
-    let onlyFavs = false;
-    let currentIndex = -1;
-    let repeatMode = false;
-    let seeking = false;
-
-    function loadFavs() {
-      try {
-        return JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
-      } catch {
-        return [];
-      }
-    }
-
-    function saveFavs() {
-      try {
-        localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
-      } catch {}
-    }
-
-    const eqBars = Array.from({ length: 16 }, () => {
-      const b = document.createElement("div");
-      b.className = "eq-bar";
-      eqWrap.appendChild(b);
-      return b;
-    });
-
-    setInterval(() => {
-      const playing = !audio.paused && !audio.ended;
-      eqBars.forEach((b, idx) => {
-        if (!playing) {
-          const idle = [24, 56, 36, 72, 22, 46, 86, 62, 40, 58, 30, 68, 48, 28, 34, 20];
-          b.style.height = `${idle[idx % idle.length]}%`;
-        } else {
-          const h = 18 + Math.floor(Math.random() * 80);
-          b.style.height = `${h}%`;
-        }
-      });
-    }, 180);
-
-    function fmt(sec) {
-      if (!Number.isFinite(sec) || sec < 0) return "00:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
-    function playTrack(index) {
-      if (index < 0 || index >= tracks.length) return;
-      currentIndex = index;
-      const t = tracks[index];
-      audio.src = t.src;
-      audio.load();
-      audio.play().catch(() => {});
-      render();
-    }
-
-    function toggleFav(num) {
-      if (favs.has(num)) favs.delete(num);
-      else favs.add(num);
-      saveFavs();
-      render();
-    }
-
-    function render() {
-      const q = searchInput.value.trim().toLowerCase();
-      const items = tracks.filter((t) => {
-        if (onlyFavs && !favs.has(t.num)) return false;
-        if (!q) return true;
-        return t.title.toLowerCase().includes(q) || String(t.num) === q;
-      });
-
-      const frag = document.createDocumentFragment();
-      for (const t of items) {
-        const isActive = t.index === currentIndex;
-        const isLiked = favs.has(t.num);
-
-        const row = document.createElement("div");
-        row.className = `row${isActive ? " active" : ""}`;
-
-        const heart = document.createElement("button");
-        heart.type = "button";
-        heart.className = `heart-btn${isLiked ? " liked" : ""}`;
-        heart.textContent = isLiked ? "♥" : "♡";
-        heart.onclick = (e) => {
-          e.stopPropagation();
-          toggleFav(t.num);
-        };
-
-        const titleCell = document.createElement("div");
-        titleCell.className = "title-cell";
-        titleCell.textContent = t.title;
-        titleCell.onclick = () => playTrack(t.index);
-
-        const play = document.createElement("button");
-        play.type = "button";
-        play.className = "play-btn";
-        play.textContent = isActive && !audio.paused ? "❚❚" : "▶";
-        play.onclick = () => {
-          if (isActive && !audio.paused) audio.pause();
-          else if (isActive) audio.play().catch(() => {});
-          else playTrack(t.index);
-        };
-
-        row.append(heart, titleCell, play);
-        frag.appendChild(row);
-      }
-
-      listEl.replaceChildren(frag);
-      playPauseBtn.textContent = !audio.paused && currentIndex >= 0 ? "❚❚" : "▶";
-    }
-
-    searchInput.addEventListener("input", render);
-    favFilterBtn.addEventListener("click", () => {
-      onlyFavs = !onlyFavs;
-      favFilterBtn.classList.toggle("active", onlyFavs);
-      render();
-    });
-
-    playPauseBtn.addEventListener("click", () => {
-      if (currentIndex < 0) {
-        playTrack(0);
-        return;
-      }
-      if (audio.paused) audio.play().catch(() => {});
-      else audio.pause();
-    });
-
-    prevBtn.addEventListener("click", () => {
-      if (currentIndex > 0) playTrack(currentIndex - 1);
-    });
-
-    nextBtn.addEventListener("click", () => {
-      if (currentIndex < tracks.length - 1) playTrack(currentIndex + 1);
-    });
-
-    repeatBtn.addEventListener("click", () => {
-      repeatMode = !repeatMode;
-      audio.loop = repeatMode;
-      repeatBtn.classList.toggle("active", repeatMode);
-    });
-
-    seekBar.addEventListener("input", () => {
-      seeking = true;
-      if (audio.duration) {
-        curTime.textContent = fmt((seekBar.value / 1000) * audio.duration);
-      }
-    });
-
-    seekBar.addEventListener("change", () => {
-      if (audio.duration) {
-        audio.currentTime = (seekBar.value / 1000) * audio.duration;
-      }
-      seeking = false;
-    });
-
-    audio.addEventListener("timeupdate", () => {
-      if (!seeking && audio.duration) {
-        seekBar.value = Math.floor((audio.currentTime / audio.duration) * 1000);
-        curTime.textContent = fmt(audio.currentTime);
-        durTime.textContent = fmt(audio.duration);
-      }
-    });
-
+    function openModal(type) {
+      if (type === "apps") {
+        modalTitle.textContent = "تطبيقاتنا";
+        modalBody.textContent = "مكتبة تطبيقات مجهول الحاكم — للتواصل وطلب نسخ جديدة: 01207287542.";
+      } else if (type === "rate") {
+        modalTitle.textContent = "قيمنا + تعليق";
+        modalBo
