@@ -72,7 +72,7 @@ jobs:
                   mavenCentral()
               }
               dependencies {
-                  classpath 'com.android.tools.build:gradle:8.7.2'
+                  classpath 'com.android.tools.build:gradle:8.7.3'
               }
           }
           allprojects {
@@ -453,12 +453,15 @@ jobs:
           }
           EOF
 
-      - name: Generate Gradle Wrapper if missing
+      - name: Generate Gradle Wrapper (8.9)
         shell: bash
         run: |
           cd android-app
           if [ ! -f gradlew ]; then
-            gradle wrapper --gradle-version 8.7 --distribution-type all
+            gradle wrapper --gradle-version 8.9 --distribution-type all
+          fi
+          if [ -f gradle/wrapper/gradle-wrapper.properties ]; then
+            sed -i 's/gradle-[0-9.]*-all\.zip/gradle-8.9-all.zip/g' gradle/wrapper/gradle-wrapper.properties
           fi
           chmod +x gradlew
 
