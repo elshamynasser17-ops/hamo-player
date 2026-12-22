@@ -54,15 +54,14 @@
         );
     }
 
-    /* واجهة البداية (نفس أسلوب الصورة + زرار المطور) */
     .home-screen {
       min-height: 100dvh;
-      padding: 28px 16px 24px;
+      padding: 36px 16px 36px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 18px;
+      justify-content: center;
+      gap: 24px;
     }
 
     .home-top {
@@ -70,7 +69,6 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      margin-top: 8px;
     }
 
     .home-hex-wrap {
@@ -204,48 +202,9 @@
       font-size: 18px;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .dev-card {
-      width: 100%;
-      background: rgba(22, 20, 26, 0.95);
-      border: 1px solid rgba(242, 190, 66, 0.4);
-      border-radius: 14px;
-      padding: 14px;
-      text-align: center;
-      display: none;
-      gap: 10px;
-    }
-    .dev-card.open { display: grid; }
-    .dev-name { font-size: 15px; font-weight: 700; color: var(--play); }
-    .dev-phone { font-size: 21px; font-weight: 800; direction: ltr; letter-spacing: 1px; }
-    .dev-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .mini-btn {
-      min-height: 40px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #24202b;
-      color: #fff;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
       text-decoration: none;
       display: grid;
       place-items: center;
-    }
-    .copy-msg { font-size: 12px; color: #86efac; min-height: 16px; }
-
-    .privacy-btn {
-      border: 0;
-      background: transparent;
-      color: #e6e3de;
-      font-size: 17px;
-      font-style: italic;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      padding: 6px 12px;
     }
 
     .modal-backdrop {
@@ -272,14 +231,24 @@
     }
     .modal-box h2 { margin: 0; font-size: 19px; color: var(--play); }
     .modal-box p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+    .mini-btn {
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #24202b;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: grid;
+      place-items: center;
+    }
 
-    /* شاشة الأغاني */
     .songs-screen {
       display: none;
       padding-bottom: 138px;
     }
-    .songs-screen.active { display: block; }
-    .home-screen.hidden { display: none; }
 
     .hero {
       position: relative;
@@ -424,279 +393,4 @@
       padding: 8px 14px;
       min-width: 0;
       text-align: center;
-      cursor: pointer;
-    }
-    .track-title {
-      font-size: 20px;
-      font-weight: 600;
-      line-height: 1.3;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .play-btn {
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 22px;
-      color: #ffffff;
-    }
-    .row.active .play-btn { color: var(--play); }
-    .player {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 30;
-      background: var(--bar);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-    }
-    .progress-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 12px 4px;
-      font-size: 13px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-    input[type="range"] {
-      flex: 1;
-      accent-color: #ffffff;
-      height: 4px;
-      cursor: pointer;
-    }
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .ctrl-btn {
-      height: 56px;
-      border: 0;
-      border-left: 1px solid rgba(255, 255, 255, 0.09);
-      background: transparent;
-      color: #ffffff;
-      font-size: 20px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-    }
-    .ctrl-btn:last-child { border-left: 0; }
-    .ctrl-btn.active { color: var(--play); }
-  </style>
-</head>
-<body>
-  <section class="home-screen" id="homeScreen">
-    <div class="home-top">
-      <div class="home-hex-wrap">
-        <div class="home-hex-wave" aria-hidden="true"></div>
-        <div class="home-hex-ring">
-          <img class="home-hex-img" src="./icon-512.png" alt="حمو المرشدي" onerror="this.src='./icon-192.png'" />
-        </div>
-        <div class="home-badge" aria-hidden="true">♫</div>
-      </div>
-      <h1 class="home-title">حمو المرشدي</h1>
-    </div>
-
-    <div class="home-panel">
-      <div class="menu-grid">
-        <button class="menu-cell" type="button" onclick="openSongs(false)">
-          <span class="ic-circle"><span class="ic-play">▶</span></span>
-          <span>بدأ الاستماع</span>
-        </button>
-
-        <button class="menu-cell" type="button" onclick="openSongs(true)">
-          <span class="ic-circle"><span class="ic-heart">♥</span></span>
-          <span>قائمتي<br />المفضلة</span>
-        </button>
-
-        <button class="menu-cell" type="button" onclick="openModal('apps')">
-          <span class="ic-circle"><span class="ic-star">★</span></span>
-          <span>تطبيقاتنا</span>
-        </button>
-
-        <button class="menu-cell" type="button" onclick="openModal('rate')">
-          <span class="ic-circle"><span class="ic-rate">⊞</span></span>
-          <span>قيمنا + تعليق</span>
-        </button>
-      </div>
-
-      <button class="dev-btn" type="button" onclick="toggleDev()">المطور</button>
-
-      <div class="dev-card" id="devCard">
-        <div class="dev-name">مجهول الحاكم</div>
-        <div class="dev-phone">01207287542</div>
-        <div class="dev-btns">
-          <button class="mini-btn" type="button" onclick="copyPhone()">نسخ الرقم</button>
-          <a class="mini-btn" href="https://wa.me/201207287542" target="_blank" rel="noopener">واتساب</a>
-        </div>
-        <div class="copy-msg" id="copyMsg"></div>
-      </div>
-    </div>
-
-    <button class="privacy-btn" type="button" onclick="openModal('privacy')">
-      <span>🔒</span>
-      <span>Privacy Policy</span>
-    </button>
-  </section>
-
-  <div class="modal-backdrop" id="infoModal" onclick="if(event.target===this)closeModal()">
-    <div class="modal-box">
-      <h2 id="modalTitle"></h2>
-      <p id="modalBody"></p>
-      <button class="mini-btn" type="button" onclick="closeModal()">إغلاق</button>
-    </div>
-  </div>
-
-  <div class="songs-screen" id="songsScreen">
-    <section class="hero">
-      <div class="eq-wrap" id="eqWrap" aria-hidden="true"></div>
-      <div class="hex-box">
-        <div class="hex-frame">
-          <img class="hex-img" src="./icon-512.png" alt="حمو المرشدي" onerror="this.src='./icon-192.png'" />
-        </div>
-        <div class="note-badge" aria-hidden="true">♫</div>
-      </div>
-    </section>
-
-    <div class="sub-bar">
-      <button id="backHomeBtn" class="back-btn" type="button" onclick="showHome()">الرئيسية</button>
-      <input id="searchInput" type="search" placeholder="ابحث في 45 أغنية..." />
-      <button id="favFilterBtn" class="fav-filter" type="button">♥ المفضلة</button>
-    </div>
-
-    <main class="list" id="list"></main>
-
-    <footer class="player">
-      <div class="progress-wrap">
-        <span id="curTime">00:00</span>
-        <input id="seekBar" type="range" min="0" max="1000" value="0" step="1" />
-        <span id="durTime">00:00</span>
-      </div>
-      <div class="controls">
-        <button id="repeatBtn" class="ctrl-btn" type="button" title="تكرار">⇄</button>
-        <button id="prevBtn" class="ctrl-btn" type="button" title="السابق">⏮</button>
-        <button id="playPauseBtn" class="ctrl-btn" type="button" title="تشغيل / إيقاف">❚❚</button>
-        <button id="nextBtn" class="ctrl-btn" type="button" title="التالي">⏭</button>
-      </div>
-    </footer>
-  </div>
-
-  <audio id="audio" preload="none"></audio>
-
-  <script>
-    const TRACK_TITLES = {
-      1: "احطك علي الويت",
-      2: "اخدت الكدر من الجميع",
-      3: "اخوك جايبها م الصفر",
-      4: "الشباب نباره",
-      5: "الصدارة الجداره",
-      6: "الفهد ع الطريق",
-      7: "الكوتش شوكس",
-      8: "الولا حمو جه",
-      9: "انا مش شايفك",
-      10: "انا منتهتش",
-      11: "انتا مش حمو",
-      12: "اول ما بقيت",
-      13: "ايام ليون ايام الاسد",
-      14: "بالامانه دول سد خانه",
-      15: "بتلعبو ع مين",
-      16: "بدينا المباراه",
-      17: "جاكي شان",
-      18: "جاوبيني",
-      19: "حاسب جه الوحش",
-      20: "حد هيلعب قال انا",
-      21: "حمو جه استخبو",
-      22: "حمو جه عليكو شطب",
-      23: "راعب الجميع",
-      24: "رقم واحد اجري",
-      25: "ستيدي ريدي",
-      26: "سقن استار",
-      27: "شبح المجال",
-      28: "طريق النجاح",
-      29: "عو البلد",
-      30: "عيال جديده لانج",
-      31: "غارو مني",
-      32: "قلبي حديد",
-      33: "كاسح الجدارة",
-      34: "كله بيسعي يبقا جامد",
-      35: "كله بيقلدني",
-      36: "كلها عوجت الكاب",
-      37: "كلو يريح اصل البابا جه",
-      38: "كوكب النسيان",
-      39: "كوكب لوحدي",
-      40: "كينج كونج",
-      41: "مشوار طويل",
-      42: "من تاني خت الساحه",
-      43: "مين انتو ي هلافيت",
-      44: "نفت للماضي",
-      45: "طب دا كلام ي طيري"
-    };
-
-    const TOTAL = 45;
-    const FAV_KEY = "hamo_favs_v1";
-    const DEV_PHONE = "01207287542";
-
-    const homeScreen = document.getElementById("homeScreen");
-    const songsScreen = document.getElementById("songsScreen");
-    const devCard = document.getElementById("devCard");
-    const copyMsg = document.getElementById("copyMsg");
-    const infoModal = document.getElementById("infoModal");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalBody = document.getElementById("modalBody");
-
-    const audio = document.getElementById("audio");
-    const listEl = document.getElementById("list");
-    const searchInput = document.getElementById("searchInput");
-    const favFilterBtn = document.getElementById("favFilterBtn");
-    const seekBar = document.getElementById("seekBar");
-    const curTime = document.getElementById("curTime");
-    const durTime = document.getElementById("durTime");
-    const playPauseBtn = document.getElementById("playPauseBtn");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const repeatBtn = document.getElementById("repeatBtn");
-    const eqWrap = document.getElementById("eqWrap");
-
-    let favs = new Set(loadFavs());
-    let onlyFavs = false;
-    let currentIndex = -1;
-    let repeatMode = false;
-    let seeking = false;
-
-    function openSongs(favOnly) {
-      onlyFavs = Boolean(favOnly);
-      favFilterBtn.classList.toggle("active", onlyFavs);
-      homeScreen.classList.add("hidden");
-      songsScreen.classList.add("active");
-      render();
-      window.scrollTo(0, 0);
-    }
-
-    function showHome() {
-      songsScreen.classList.remove("active");
-      homeScreen.classList.remove("hidden");
-      window.scrollTo(0, 0);
-    }
-
-    function toggleDev() {
-      devCard.classList.toggle("open");
-      copyMsg.textContent = "";
-    }
-
-    async function copyPhone() {
-      try {
-        await navigator.clipboard.writeText(DEV_PHONE);
-        copyMsg.textContent = "تم نسخ الرقم";
-      } catch {
-        copyMsg.textContent = DEV_PHONE;
-      }
-    }
-
-    function openModal(type) {
-      if (type === "apps") {
-        modalTitle.textContent = "تطبيقاتنا";
-        modalBody.textContent = "مكتبة تطبيقات مجهول الحاكم — للتواصل وطلب نسخ جديدة: 01207287542.";
-      } else if (type === "rate") {
-        modalTitle.textContent = "قيمنا + تعليق";
-        modalBo
+      
