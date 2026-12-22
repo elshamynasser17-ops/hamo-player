@@ -98,8 +98,8 @@ jobs:
                   applicationId 'com.hamo.player'
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode 2
+                  versionName '1.1'
               }
 
               buildTypes {
@@ -171,6 +171,7 @@ jobs:
 
               <application
                   android:allowBackup="true"
+                  android:enableOnBackInvokedCallback="false"
                   android:icon="@mipmap/ic_launcher"
                   android:roundIcon="@mipmap/ic_launcher_round"
                   android:label="@string/app_name"
@@ -232,29 +233,36 @@ jobs:
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  if (intent != null) {
-                      String action = intent.getAction();
-                      if (ACTION_TOGGLE.equals(action) && activityRef != null) {
-                          activityRef.runOnUiThread(() ->
-                                  activityRef.evalJs("window.hamoMedia && window.hamoMedia.toggle()")
-                          );
-                      } else if (ACTION_NEXT.equals(action) && activityRef != null) {
-                          activityRef.runOnUiThread(() ->
-                                  activityRef.evalJs("window.hamoMedia && window.hamoMedia.next()")
-                          );
-                      } else if (ACTION_PREV.equals(action) && activityRef != null) {
-                          activityRef.runOnUiThread(() ->
-                                  activityRef.evalJs("window.hamoMedia && window.hamoMedia.prev()")
-                          );
-                      } else if (ACTION_STOP.equals(action)) {
-                          stopForeground(true);
-                          stopSelf();
-                          return START_NOT_STICKY;
-                      }
+                  try {
+                      if (intent != null) {
+                          String action = intent.getAction();
+                          MainActivity act = activityRef;
+                          if (ACTION_TOGGLE.equals(action) && act != null) {
+                              act.runOnUiThread(() -> act.evalJs("window.hamoMedia && window.hamoMedia.toggle()"));
+                          } else if (ACTION_NEXT.equals(action) && act != null) {
+                              act.runOnUiThread(() -> act.evalJs("window.hamoMedia && window.hamoMedia.next()"));
+                          } else if (ACTION_PREV.equals(action) && act != null) {
+                              act.runOnUiThread(() -> act.evalJs("window.hamoMedia && window.hamoMedia.prev()"));
+                          } else if (ACTION_STOP.equals(action)) {
+                              stopForeground(true);
+                              stopSelf();
+                              return START_NOT_STICKY;
+                          }
 
-                      String title = intent.getStringExtra("title");
-                      boolean playing = intent.getBooleanExtra("playing", false);
-                      startForeground(NOTIF_ID, buildNotification(title != null ? title : "حمو المرشدي", playing));
+                          String title = intent.getStringExtra("title");
+                          boolean playing = intent.getBooleanExtra("playing", false);
+                          Notification notif = buildNotification(title != null ? title : "حمو المرشدي", playing);
+
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                              startForeground(NOTIF_ID, notif);
+                          } else {
+                              startForeground(NOTIF_ID, notif);
+                          }
+                      }
+                  } catch (Throwable ignored) {
+                      try {
+                          stopSelf();
+                      } catch (Throwable ignored2) {}
                   }
                   return START_STICKY;
               }
@@ -338,6 +346,9 @@ jobs:
               private static final int REQ_NOTIF = 701;
 
               private WebView webView;
+              private String lastTitle = "";
+              private Boolean lastPlaying = null;
+              private boolean isDestroyed = false;
 
               @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
               @Override
@@ -413,8 +424,10 @@ jobs:
               }
 
               public void evalJs(String js) {
-                  if (webView != null) {
-                      webView.evaluateJavascript(js, null);
+                  if (!isDestroyed && webView != null) {
+                      try {
+                          webView.evaluateJavascript(js, null);
+                      } catch (Throwable ignored) {}
                   }
               }
 
@@ -442,11 +455,15 @@ jobs:
 
               @Override
               protected void onDestroy() {
+                  isDestroyed = true;
                   if (PlayerNotificationService.activityRef == this) {
                       PlayerNotificationService.activityRef = null;
                   }
                   if (webView != null) {
-                      webView.destroy();
+                      try {
+                          webView.stopLoading();
+                          webView.destroy();
+                      } catch (Throwable ignored) {}
                       webView = null;
                   }
                   super.onDestroy();
@@ -455,15 +472,28 @@ jobs:
               public class AndroidBridge {
                   @JavascriptInterface
                   public void onMediaState(String title, boolean playing) {
-                      Intent i = new Intent(MainActivity.this, PlayerNotificationService.class);
-                      i.setAction(PlayerNotificationService.ACTION_UPDATE);
-                      i.putExtra("title", title);
-                      i.putExtra("playing", playing);
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          startForegroundService(i);
-                      } else {
-                          startService(i);
+                      if (isDestroyed) return;
+                      String safeTitle = title != null ? title : "حمو المرشدي";
+                      if (safeTitle.equals(lastTitle) && lastPlaying != null && lastPlaying == playing) {
+                          return;
                       }
+                      lastTitle = safeTitle;
+                      lastPlaying = playing;
+
+                      runOnUiThread(() -> {
+                          if (isDestroyed) return;
+                          try {
+                              Intent i = new Intent(MainActivity.this, PlayerNotificationService.class);
+                              i.setAction(PlayerNotificationService.ACTION_UPDATE);
+                              i.putExtra("title", safeTitle);
+                              i.putExtra("playing", playing);
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                  startForegroundService(i);
+                              } else {
+                                  startService(i);
+                              }
+                          } catch (Throwable ignored) {}
+                      });
                   }
               }
           }
