@@ -1,4 +1,4 @@
-name: Build Hamo Native WebView APK
+name: Build Hamo Native WebView APK (Offline)
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
 
     steps:
       - name: Checkout repo
@@ -41,18 +41,31 @@ jobs:
 
           "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Create Android WebView project
+      - name: Create Android WebView project (Offline Assets)
         shell: bash
         run: |
           set -e
           rm -rf android-app
           mkdir -p android-app/app/src/main/java/com/hamo/player
+          mkdir -p android-app/app/src/main/assets
           mkdir -p android-app/app/src/main/res/values
           mkdir -p android-app/app/src/main/res/mipmap-hdpi
           mkdir -p android-app/app/src/main/res/mipmap-mdpi
           mkdir -p android-app/app/src/main/res/mipmap-xhdpi
           mkdir -p android-app/app/src/main/res/mipmap-xxhdpi
           mkdir -p android-app/app/src/main/res/mipmap-xxxhdpi
+
+          # نسخ ملفات الموقع والأغاني المحلية من الجذر إلى assets
+          [ -f "index.html" ] && cp index.html android-app/app/src/main/assets/
+          [ -f "manifest.json" ] && cp manifest.json android-app/app/src/main/assets/
+          for f in *.mp3 *.ogg *.wav *.m4a *.css *.js *.json *.svg *.webp; do
+            [ -f "$f" ] && cp "$f" android-app/app/src/main/assets/
+          done
+          for dir in css js img images audio mp3 sounds assets; do
+            if [ -d "$dir" ]; then
+              cp -r "$dir" android-app/app/src/main/assets/
+            fi
+          done
 
           cat << 'EOF' > android-app/settings.gradle
           pluginManagement {
@@ -98,8 +111,8 @@ jobs:
                   applicationId 'com.hamo.player'
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode 5
+                  versionName '2.0-offline'
               }
 
               buildTypes {
@@ -207,7 +220,7 @@ jobs:
 
           public class MainActivity extends AppCompatActivity {
 
-              private static final String TARGET_URL = "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/";
+              private static final String OFFLINE_URL = "file:///android_asset/index.html";
               private WebView webView;
 
               @SuppressLint("SetJavaScriptEnabled")
@@ -223,8 +236,10 @@ jobs:
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(true);
+                  settings.setAllowContentAccess(true);
                   settings.setMediaPlaybackRequiresUserGesture(false);
-                  settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+                  settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
                   settings.setSupportZoom(false);
                   settings.setBuiltInZoomControls(false);
                   settings.setDisplayZoomControls(false);
@@ -251,7 +266,7 @@ jobs:
                       }
                   });
 
-                  webView.loadUrl(TARGET_URL);
+                  webView.loadUrl(OFFLINE_URL);
               }
 
               private boolean handleUrl(WebView view, String url) {
@@ -264,6 +279,10 @@ jobs:
                       } catch (Exception ignored) {
                           return false;
                       }
+                  }
+                  if (url.startsWith("file:///android_asset/")) {
+                      view.loadUrl(url);
+                      return true;
                   }
                   if (!url.startsWith("http://") && !url.startsWith("https://")) {
                       try {
