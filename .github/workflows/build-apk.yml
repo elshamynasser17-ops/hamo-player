@@ -118,9 +118,15 @@ jobs:
               }
           }
 
+          configurations.all {
+              exclude group: 'com.google.guava', module: 'listenablefuture'
+          }
+
           dependencies {
-              implementation 'androidx.appcompat:appcompat:1.7.0'
-              implementation 'androidx.core:core:1.13.1'
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'androidx.core:core:1.12.0'
+              implementation 'androidx.activity:activity:1.8.2'
+              implementation 'androidx.fragment:fragment:1.6.2'
           }
           EOF
 
@@ -471,12 +477,13 @@ jobs:
         shell: bash
         run: |
           cd android-app
+          rm -rf .gradle app/build
           set +e
           ./gradlew assembleDebug --no-daemon --warning-mode=none > /tmp/gradle.log 2>&1
           CODE=$?
           set -e
           if [ $CODE -ne 0 ]; then
-            grep -nE "FAILURE:|Execution failed|Caused by:|error:|> Task" /tmp/gradle.log | tail -n 35 || tail -n 35 /tmp/gradle.log
+            grep -nE "Duplicate class|FAILURE:|Execution failed|Caused by:|> Task" /tmp/gradle.log | tail -n 35 || tail -n 35 /tmp/gradle.log
             exit $CODE
           fi
 
