@@ -98,8 +98,8 @@ jobs:
                   applicationId 'com.hamo.player'
                   minSdk 24
                   targetSdk 34
-                  versionCode 2
-                  versionName '1.1'
+                  versionCode 3
+                  versionName '1.2'
               }
 
               buildTypes {
@@ -224,6 +224,7 @@ jobs:
               public static final String ACTION_STOP = "com.hamo.player.STOP";
 
               public static MainActivity activityRef;
+              private boolean isForegroundStarted = false;
 
               @Override
               public void onCreate() {
@@ -238,13 +239,13 @@ jobs:
                           String action = intent.getAction();
                           MainActivity act = activityRef;
                           if (ACTION_TOGGLE.equals(action) && act != null) {
-                              act.runOnUiThread(() -> act.evalJs("window.hamoMedia && window.hamoMedia.toggle()"));
+                              act.runOnUiThread(() -> act.evalJs("window.hamoMedia && window.hamoMedia.toggle && window.hamoMedia.toggle()"));
                           } else if (ACTION_NEXT.equals(action) && act != null) {
-                              act.runOnUiThread(() -> act.evalJs("window.hamoMedia && window.hamoMedia.next()"));
+                              act.runOnUiThread(() -> act.evalJs("window.hamoMedia && window.hamoMedia.next && window.hamoMedia.next()"));
                           } else if (ACTION_PREV.equals(action) && act != null) {
-                              act.runOnUiThread(() -> act.evalJs("window.hamoMedia && window.hamoMedia.prev()"));
+                              act.runOnUiThread(() -> act.evalJs("window.hamoMedia && window.hamoMedia.prev && window.hamoMedia.prev()"));
                           } else if (ACTION_STOP.equals(action)) {
-                              stopForeground(true);
+                              stopForegroundCompat();
                               stopSelf();
                               return START_NOT_STICKY;
                           }
@@ -253,18 +254,31 @@ jobs:
                           boolean playing = intent.getBooleanExtra("playing", false);
                           Notification notif = buildNotification(title != null ? title : "حمو المرشدي", playing);
 
-                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                              startForeground(NOTIF_ID, notif);
+                          NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                          if (playing) {
+                              try {
+                                  startForeground(NOTIF_ID, notif);
+                                  isForegroundStarted = true;
+                              } catch (Throwable fgErr) {
+                                  if (nm != null) nm.notify(NOTIF_ID, notif);
+                              }
                           } else {
-                              startForeground(NOTIF_ID, notif);
+                              if (nm != null) nm.notify(NOTIF_ID, notif);
                           }
                       }
-                  } catch (Throwable ignored) {
-                      try {
-                          stopSelf();
-                      } catch (Throwable ignored2) {}
-                  }
+                  } catch (Throwable ignored) {}
                   return START_STICKY;
+              }
+
+              private void stopForegroundCompat() {
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                          stopForeground(STOP_FOREGROUND_REMOVE);
+                      } else {
+                          stopForeground(true);
+                      }
+                      isForegroundStarted = false;
+                  } catch (Throwable ignored) {}
               }
 
               private Notification buildNotification(String title, boolean playing) {
@@ -307,6 +321,12 @@ jobs:
                       NotificationManager nm = getSystemService(NotificationManager.class);
                       if (nm != null) nm.createNotificationChannel(ch);
                   }
+              }
+
+              @Override
+              public void onDestroy() {
+                  isForegroundStarted = false;
+                  super.onDestroy();
               }
 
               @Override
@@ -487,11 +507,7 @@ jobs:
                               i.setAction(PlayerNotificationService.ACTION_UPDATE);
                               i.putExtra("title", safeTitle);
                               i.putExtra("playing", playing);
-                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                  startForegroundService(i);
-                              } else {
-                                  startService(i);
-                              }
+                              startService(i);
                           } catch (Throwable ignored) {}
                       });
                   }
