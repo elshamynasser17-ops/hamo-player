@@ -206,6 +206,14 @@
       padding-bottom: 138px;
     }
 
+    .top-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: #18141d;
+      border-bottom: 1px solid var(--border);
+    }
+
     .hero {
       padding: 14px 16px 12px;
       display: flex;
@@ -279,7 +287,6 @@
       gap: 8px;
       padding: 8px 12px;
       background: #151219;
-      border-bottom: 1px solid var(--border);
     }
 
     .back-btn {
@@ -456,20 +463,22 @@
   </div>
 
   <div class="songs-screen" id="songsScreen">
-    <section class="hero">
-      <div class="eq-wrap" id="eqWrap"></div>
-      <div class="hex-box">
-        <div class="hex-frame">
-          <img class="hex-img" src="./icon-512.png" alt="حمو المرشدي" onerror="this.src='./icon-192.png'" />
+    <div class="top-sticky">
+      <section class="hero">
+        <div class="eq-wrap" id="eqWrap"></div>
+        <div class="hex-box">
+          <div class="hex-frame">
+            <img class="hex-img" src="./icon-512.png" alt="حمو المرشدي" onerror="this.src='./icon-192.png'" />
+          </div>
+          <div class="note-badge">♫</div>
         </div>
-        <div class="note-badge">♫</div>
-      </div>
-    </section>
+      </section>
 
-    <div class="sub-bar">
-      <button id="backHomeBtn" class="back-btn" type="button">الرئيسية</button>
-      <input id="searchInput" type="search" placeholder="ابحث في 45 أغنية..." />
-      <button id="favFilterBtn" class="fav-filter" type="button">♥ المفضلة</button>
+      <div class="sub-bar">
+        <button id="backHomeBtn" class="back-btn" type="button">الرئيسية</button>
+        <input id="searchInput" type="search" placeholder="ابحث في 45 أغنية..." />
+        <button id="favFilterBtn" class="fav-filter" type="button">♥ المفضلة</button>
+      </div>
     </div>
 
     <main class="list" id="list"></main>
