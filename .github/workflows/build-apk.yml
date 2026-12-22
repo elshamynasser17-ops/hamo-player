@@ -72,7 +72,7 @@ jobs:
                   mavenCentral()
               }
               dependencies {
-                  classpath 'com.android.tools.build:gradle:8.7.3'
+                  classpath 'com.android.tools.build:gradle:8.7.2'
               }
           }
           allprojects {
@@ -117,8 +117,8 @@ jobs:
           }
 
           dependencies {
-              implementation 'androidx.appcompat:appcompat:1.7.0'
-              implementation 'androidx.core:core:1.13.1'
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'androidx.core:core:1.12.0'
           }
           EOF
 
@@ -469,7 +469,7 @@ jobs:
         shell: bash
         run: |
           cd android-app
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --warning-mode=none
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
