@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>حمو المرشدي</title>
   <style>
+    :root {
+      --bg: #0c0b0e;
+      --panel: rgba(20, 18, 25, 0.88);
+      --gold: #e5b84b;
+      --accent: #ff2b6a;
+      --text: #f7f4fa;
+      --muted: #b7b0c2;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -13,159 +22,412 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: #121014;
-      color: #f5f2f7;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       touch-action: pan-y;
       overscroll-behavior: none;
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(229, 184, 75, 0.14), transparent 52%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 18px),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 18px);
     }
 
-    .app {
+    .view {
+      display: none;
       min-height: 100dvh;
       max-width: 520px;
       margin: 0 auto;
-      padding: 20px 16px 32px;
+    }
+
+    .view.active {
       display: flex;
       flex-direction: column;
+    }
+
+    /* ================= الشاشة الرئيسية ================= */
+    .home-view {
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 16px 24px;
       gap: 18px;
     }
 
-    .header {
-      text-align: center;
-    }
-
-    .header h1 {
-      margin: 0;
-      font-size: 1.35rem;
-    }
-
-    .header p {
-      margin: 4px 0 0;
-      color: #b7b0c2;
-      font-size: 0.9rem;
-    }
-
-    /* الشكل السداسي الثابت بدون رعشة */
-    .hex-card {
-      width: 220px;
-      margin: 4px auto;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+    .hero-wrap {
+      position: relative;
+      width: 250px;
+      aspect-ratio: 1 / 1.12;
+      display: grid;
+      place-items: center;
       transform: translate3d(0, 0, 0);
       contain: layout paint style;
     }
 
+    .ring-wave {
+      position: absolute;
+      inset: -10px;
+      width: calc(100% + 20px);
+      height: calc(100% + 20px);
+      pointer-events: none;
+    }
+
+    .ring-wave polygon {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.72);
+      stroke-width: 2.2;
+      stroke-dasharray: 4 7;
+      transform-origin: center;
+      transition: transform 0.25s ease;
+    }
+
+    .playing .ring-wave polygon {
+      stroke: var(--gold);
+      transform: scale(1.03);
+    }
+
     .hex-svg {
       width: 100%;
-      height: auto;
+      height: 100%;
       display: block;
       shape-rendering: geometricPrecision;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
     }
 
-    .player-box {
-      background: #1b1821;
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      border-radius: 16px;
-      padding: 14px;
+    .note-badge {
+      position: absolute;
+      bottom: 14px;
+      left: 24px;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 4px solid #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(255, 43, 106, 0.45);
+    }
+
+    .note-badge svg {
+      width: 28px;
+      height: 28px;
+      fill: #fff;
+    }
+
+    .artist-name {
+      margin: 4px 0 6px;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+    }
+
+    .menu-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f3f1f6;
+      color: #17151c;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .menu-btn {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 18px 12px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       gap: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.12);
     }
 
-    .track-title {
-      font-weight: 700;
+    .menu-btn:nth-child(odd) {
+      border-left: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .menu-btn:nth-last-child(-n+2) {
+      border-bottom: 0;
+    }
+
+    .menu-btn:active {
+      background: #e3dfe9;
+    }
+
+    .menu-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e6e2ec;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
       font-size: 1rem;
+    }
+
+    .privacy-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+
+    /* ================= شاشة القائمة والمشغل ================= */
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .eq-bars {
+      flex: 1;
+      height: 66px;
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      padding: 6px 4px;
+    }
+
+    .eq-bar {
+      flex: 1;
+      height: 18%;
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(180deg, #ff7b6b 0%, #f5b942 100%);
+      transition: height 0.14s ease;
+    }
+
+    .mini-hex {
+      width: 86px;
+      aspect-ratio: 1 / 1.12;
+      flex-shrink: 0;
+    }
+
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(16, 14, 20, 0.9);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .chip-btn {
+      border: 1px solid rgba(229, 184, 75, 0.35);
+      background: rgba(229, 184, 75, 0.12);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tracks-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 118px;
+    }
+
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(18, 16, 23, 0.78);
+      cursor: pointer;
+    }
+
+    .track-item.active {
+      background: rgba(229, 184, 75, 0.16);
+    }
+
+    .fav-btn {
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font-size: 1.45rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .fav-btn.active {
+      color: var(--accent);
+    }
+
+    .track-name {
+      flex: 1;
+      font-size: 1.05rem;
+      font-weight: 700;
       text-align: center;
     }
 
-    audio {
-      width: 100%;
+    .play-triangle {
+      width: 0;
+      height: 0;
+      border-top: 11px solid transparent;
+      border-bottom: 11px solid transparent;
+      border-right: 19px solid #fff;
     }
 
-    .wa-btn {
+    .track-item.active .play-triangle {
+      border-right-color: var(--gold);
+    }
+
+    .dock-player {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 520px;
+      margin: 0 auto;
+      background: #141219;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 20;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .progress-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--gold);
+    }
+
+    .dock-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dock-btn {
       border: 0;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.95rem;
+      background: transparent;
+      color: #fff;
+      padding: 13px 8px;
+      font-size: 1.15rem;
       font-weight: 700;
       cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: #25d366;
-      color: #0b1410;
     }
 
-    .playlist {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .track-btn {
-      width: 100%;
-      border: 0;
-      border-radius: 12px;
-      background: #18151d;
-      color: #f5f2f7;
-      padding: 12px 14px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: right;
-    }
-
-    .track-btn.active {
-      outline: 1px solid #d4af37;
-      background: #221d2b;
+    .dock-btn.active {
+      color: var(--gold);
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">
-      <h1>حمو المرشدي</h1>
-      <p>تشغيل أوفلاين من ملفات التطبيق</p>
-    </div>
+  <!-- الشاشة الرئيسية -->
+  <section id="homeView" class="view home-view active">
+    <div style="height: 8px;"></div>
 
-    <div class="hex-card">
-      <svg class="hex-svg" viewBox="0 0 200 220" aria-hidden="true">
+    <div class="hero-wrap" id="heroWrap">
+      <svg class="ring-wave" viewBox="0 0 240 268" aria-hidden="true">
+        <polygon points="120,10 226,70 226,198 120,258 14,198 14,70" />
+      </svg>
+
+      <svg class="hex-svg" viewBox="0 0 200 224" aria-hidden="true">
         <defs>
-          <clipPath id="hamoHexClip" clipPathUnits="userSpaceOnUse">
-            <polygon points="100,6 190,56 190,164 100,214 10,164 10,56" />
+          <clipPath id="homeHexClip" clipPathUnits="userSpaceOnUse">
+            <polygon points="100,6 190,58 190,166 100,218 10,166 10,58" />
           </clipPath>
         </defs>
+        <polygon points="100,6 190,58 190,166 100,218 10,166 10,58" fill="#1d1924" stroke="#ffffff" stroke-width="5" />
+        <foreignObject x="10" y="6" width="180" height="212" clip-path="url(#homeHexClip)">
+          <img class="artist-photo" src="icon-512.png" alt="حمو المرشدي" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        </foreignObject>
+      </svg>
 
-        <polygon
-          points="100,6 190,56 190,164 100,214 10,164 10,56"
-          fill="#1b1821"
-          stroke="#d4af37"
-          stroke-width="4"
-        />
+      <div class="note-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" /></svg>
+      </div>
+    </div>
 
-        <image
-          id="hexImage"
-          href="icon-512.png"
-          x="10"
-          y="6"
-          width="180"
-          height="208"
-          preserveAspectRatio="xMidYMid slice"
-          clip-path="url(#hamoHexClip)"
-        />
+    <h1 class="artist-name">حمو المرشدي</h1>
+
+    <div class="menu-grid">
+      <button type="button" class="menu-btn" id="startListenBtn">
+        <span class="menu-icon">▶</span>
+        <span>بدأ الاستماع</span>
+      </button>
+
+      <button type="button" class="menu-btn" id="favFilterBtn">
+        <span class="menu-icon" style="color:var(--accent);">♥</span>
+        <span>قائمتي المفضلة</span>
+      </button>
+
+      <a class="menu-btn" href="https://wa.me/201207287542" target="_blank" rel="noopener">
+        <span class="menu-icon" style="color:#16a34a;">✆</span>
+        <span>تواصل واتساب</span>
+      </a>
+
+      <button type="button" class="menu-btn" id="shareAppBtn">
+        <span class="menu-icon" style="color:#d99b16;">★</span>
+        <span>مشاركة التطبيق</span>
+      </button>
+    </div>
+
+    <div class="privacy-note">🔒 تشغيل أوفلاين • حمو المرشدي</div>
+  </section>
+
+  <!-- شاشة القائمة والمشغل -->
+  <section id="listView" class="view">
+    <div class="list-header">
+      <div class="eq-bars" id="eqBars" aria-hidden="true"></div>
+
+      <svg class="mini-hex" viewBox="0 0 200 224" aria-hidden="true">
+        <defs>
+          <clipPath id="miniHexClip" clipPathUnits="userSpaceOnUse">
+            <polygon points="100,6 190,58 190,166 100,218 10,166 10,58" />
+          </clipPath>
+        </defs>
+        <polygon points="100,6 190,58 190,166 100,218 10,166 10,58" fill="#1d1924" stroke="#ffffff" stroke-width="6" />
+        <foreignObject x="10" y="6" width="180" height="212" clip-path="url(#miniHexClip)">
+          <img class="artist-photo" src="icon-512.png" alt="حمو المرشدي" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        </foreignObject>
       </svg>
     </div>
 
-    <div class="player-box">
-      <div class="track-title" id="currentTitle">أغنية 1</div>
-      <audio id="audioPlayer" controls preload="metadata" src="t1.mp3"></audio>
-      <a class="wa-btn" href="https://wa.me/201207287542" target="_blank" rel="noopener">تواصل واتساب</a>
+    <div class="list-toolbar">
+      <button type="button" class="chip-btn" id="backHomeBtn">الرئيسية</button>
+      <span id="listTitle">كل الأغاني</span>
+      <button type="button" class="chip-btn" id="toggleFavModeBtn">المفضلة</button>
     </div>
 
-    <div class="playlist" id="playlist"></div>
-  </div>
+    <div class="tracks-list" id="tracksList"></div>
+
+    <div class="dock-player">
+      <div class="progress-row">
+        <span id="curTime">0:00</span>
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
+        <span id="durTime">0:00</span>
+      </div>
+      <div class="dock-controls">
+        <button type="button" class="dock-btn" id="repeatBtn" title="تكرار">⇄</button>
+        <button type="button" class="dock-btn" id="prevBtn" title="السابق">⏮</button>
+        <button type="button" class="dock-btn" id="playPauseBtn" title="تشغيل/إيقاف">▶</button>
+        <button type="button" class="dock-btn" id="nextBtn" title="التالي">⏭</button>
+      </div>
+    </div>
+  </section>
+
+  <audio id="audio" preload="metadata" src="t1.mp3"></audio>
 
   <script>
     const tracks = [
@@ -176,45 +438,190 @@
       { file: "t13.mp3", title: "أغنية 13" }
     ];
 
-    let currentIndex = 0;
-    const audio = document.getElementById("audioPlayer");
-    const currentTitle = document.getElementById("currentTitle");
-    const playlistEl = document.getElementById("playlist");
-    const hexImage = document.getElementById("hexImage");
+    const FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 180 212%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%234a1c28%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%231a1622%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22180%22 height=%22212%22 fill=%22url(%23g)%22/%3E%3Ctext x=%2290%22 y=%22114%22 text-anchor=%22middle%22 fill=%22%23e5b84b%22 font-size=%2222%22 font-family=%22sans-serif%22%3E%D8%AD%D9%85%D9%88%3C/text%3E%3C/svg%3E";
 
-    if (hexImage) {
-      hexImage.addEventListener("error", () => {
-        if (!hexImage.dataset.fallbackDone) {
-          hexImage.dataset.fallbackDone = "1";
-          hexImage.setAttribute("href", "icon-192.png");
-        } else {
-          hexImage.style.display = "none";
+    document.querySelectorAll(".artist-photo").forEach((img) => {
+      img.addEventListener("error", () => {
+        if (!img.dataset.f) {
+          img.dataset.f = "1";
+          img.src = "icon-192.png";
+        } else if (img.dataset.f === "1") {
+          img.dataset.f = "2";
+          img.src = FALLBACK_SVG;
         }
       });
+    });
+
+    const eqBarsEl = document.getElementById("eqBars");
+    const eqBars = [];
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement("div");
+      b.className = "eq-bar";
+      eqBarsEl.appendChild(b);
+      eqBars.push(b);
     }
 
-    function selectTrack(index, autoplay = false) {
-      currentIndex = index;
-      const track = tracks[currentIndex];
-      audio.src = track.file;
-      currentTitle.textContent = track.title;
-      renderPlaylist();
-      if (autoplay) {
-        audio.play().catch(() => {});
+    const audio = document.getElementById("audio");
+    const homeView = document.getElementById("homeView");
+    const listView = document.getElementById("listView");
+    const heroWrap = document.getElementById("heroWrap");
+    const tracksList = document.getElementById("tracksList");
+    const listTitle = document.getElementById("listTitle");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const repeatBtn = document.getElementById("repeatBtn");
+    const seekBar = document.getElementById("seekBar");
+    const curTime = document.getElementById("curTime");
+    const durTime = document.getElementById("durTime");
+
+    let currentIndex = 0;
+    let onlyFavorites = false;
+    let repeatOne = false;
+    let favorites = JSON.parse(localStorage.getItem("hamo_favs") || "[]");
+
+    function showView(name) {
+      homeView.classList.toggle("active", name === "home");
+      listView.classList.toggle("active", name === "list");
+    }
+
+    function fmt(sec) {
+      if (!Number.isFinite(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function toggleFav(index, e) {
+      e.stopPropagation();
+      const file = tracks[index].file;
+      if (favorites.includes(file)) {
+        favorites = favorites.filter((x) => x !== file);
+      } else {
+        favorites.push(file);
       }
+      localStorage.setItem("hamo_favs", JSON.stringify(favorites));
+      renderList();
     }
 
-    function renderPlaylist() {
-      playlistEl.innerHTML = "";
-      tracks.forEach((track, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "track-btn" + (idx === currentIndex ? " active" : "");
-        btn.textContent = track.title;
-        btn.onclick = () => selectTrack(idx, true);
-        playlistEl.appendChild(btn);
+    function playTrack(index) {
+      currentIndex = (index + tracks.length) % tracks.length;
+      audio.src = tracks[currentIndex].file;
+      audio.play().catch(() => {});
+      renderList();
+    }
+
+    function renderList() {
+      listTitle.textContent = onlyFavorites ? "قائمتي المفضلة" : "كل الأغاني";
+      tracksList.innerHTML = "";
+
+      const items = tracks
+        .map((t, i) => ({ t, i }))
+        .filter(({ t }) => !onlyFavorites || favorites.includes(t.file));
+
+      if (!items.length) {
+        tracksList.innerHTML = '<div style="padding:28px;text-align:center;color:#b7b0c2;">لا توجد أغاني في المفضلة بعد</div>';
+        return;
+      }
+
+      items.forEach(({ t, i }) => {
+        const row = document.createElement("div");
+        row.className = "track-item" + (i === currentIndex ? " active" : "");
+        row.onclick = () => playTrack(i);
+
+        const fav = document.createElement("button");
+        fav.type = "button";
+        fav.className = "fav-btn" + (favorites.includes(t.file) ? " active" : "");
+        fav.textContent = favorites.includes(t.file) ? "♥" : "♡";
+        fav.onclick = (e) => toggleFav(i, e);
+
+        const title = document.createElement("div");
+        title.className = "track-name";
+        title.textContent = t.title;
+
+        const tri = document.createElement("span");
+        tri.className = "play-triangle";
+
+        row.append(fav, title, tri);
+        tracksList.appendChild(row);
       });
     }
+
+    document.getElementById("startListenBtn").onclick = () => {
+      onlyFavorites = false;
+      renderList();
+      showView("list");
+    };
+
+    document.getElementById("favFilterBtn").onclick = () => {
+      onlyFavorites = true;
+      renderList();
+      showView("list");
+    };
+
+    document.getElementById("toggleFavModeBtn").onclick = () => {
+      onlyFavorites = !onlyFavorites;
+      renderList();
+    };
+
+    document.getElementById("backHomeBtn").onclick = () => showView("home");
+
+    document.getElementById("shareAppBtn").onclick = async () => {
+      const text = "تطبيق أغاني حمو المرشدي - واتساب: 01207287542";
+      if (navigator.share) {
+        try { await navigator.share({ title: "حمو المرشدي", text }); } catch (_) {}
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+    };
+
+    playPauseBtn.onclick = () => {
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    };
+
+    prevBtn.onclick = () => playTrack(currentIndex - 1);
+    nextBtn.onclick = () => playTrack(currentIndex + 1);
+
+    repeatBtn.onclick = () => {
+      repeatOne = !repeatOne;
+      audio.loop = repeatOne;
+      repeatBtn.classList.toggle("active", repeatOne);
+    };
+
+    audio.addEventListener("play", () => {
+      playPauseBtn.textContent = "❚❚";
+      heroWrap.classList.add("playing");
+    });
+
+    audio.addEventListener("pause", () => {
+      playPauseBtn.textContent = "▶";
+      heroWrap.classList.remove("playing");
+    });
+
+    audio.addEventListener("ended", () => {
+      if (!repeatOne) playTrack(currentIndex + 1);
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      if (audio.duration) {
+        seekBar.value = (audio.currentTime / audio.duration) * 100;
+        curTime.textContent = fmt(audio.currentTime);
+        durTime.textContent = fmt(audio.duration);
+      }
+    });
+
+    seekBar.addEventListener("input", () => {
+      if (audio.duration) {
+        audio.currentTime = (seekBar.value / 100) * audio.duration;
+      }
+    });
+
+    setInterval(() => {
+      const active = !audio.paused;
+      eqBars.forEach((bar, idx) => {
+        const h = active ? 20 + ((Math.sin(Date.now() / 130 + idx * 0.8) + 1) * 38) : 14;
+        bar.style.height = `${h}%`;
+      });
+    }, 120);
 
     document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
     let lastTouchEnd = 0;
@@ -224,7 +631,7 @@
       lastTouchEnd = now;
     }, { passive: false });
 
-    renderPlaylist();
+    renderList();
   </script>
 </body>
 </html>
