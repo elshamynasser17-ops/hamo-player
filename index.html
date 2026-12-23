@@ -20,99 +20,211 @@
       overscroll-behavior: none;
     }
 
-    .stage {
+    .app {
       min-height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      padding: 24px;
+      gap: 18px;
     }
 
-    /* حاوية السداسي الثابتة بدون رعشة */
-    .hex-wrap {
+    .header {
+      text-align: center;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      color: #b7b0c2;
+      font-size: 0.9rem;
+    }
+
+    /* الشكل السداسي الثابت بدون رعشة */
+    .hex-card {
       width: 220px;
-      aspect-ratio: 1 / 1.1547;
-      position: relative;
-      display: grid;
-      place-items: center;
-      isolation: isolate;
+      margin: 4px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform: translate3d(0, 0, 0);
       contain: layout paint style;
-      transform: translate3d(0, 0, 0);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
     }
 
-    .hex-clip {
+    .hex-svg {
       width: 100%;
-      height: 100%;
-      overflow: hidden;
-      clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
-      -webkit-clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
-      transform: translate3d(0, 0, 0);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      will-change: transform;
-    }
-
-    .hex-clip img {
-      width: 100%;
-      height: 100%;
+      height: auto;
       display: block;
-      object-fit: cover;
-      object-position: center;
-      transform: translate3d(0, 0, 0) scale(1.02);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      animation: none;
-      transition: none;
+      shape-rendering: geometricPrecision;
     }
 
-    /* لو عايز حركة هادية جداً بدون رعشة، فعّل الكلاس ده على .hex-wrap فقط */
-    .hex-wrap.pulse-safe {
-      animation: hexFloat 3.6s ease-in-out infinite;
+    .player-box {
+      background: #1b1821;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    @keyframes hexFloat {
-      0%, 100% { transform: translate3d(0, 0, 0); }
-      50%      { transform: translate3d(0, -4px, 0); }
+    .track-title {
+      font-weight: 700;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    audio {
+      width: 100%;
     }
 
     .wa-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 12px 22px;
-      border-radius: 12px;
       background: #25d366;
       color: #0b1410;
-      font-weight: 700;
-      text-decoration: none;
+    }
+
+    .playlist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .track-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      background: #18151d;
+      color: #f5f2f7;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .track-btn.active {
+      outline: 1px solid #d4af37;
+      background: #221d2b;
     }
   </style>
 </head>
 <body>
-  <main class="stage">
-    <div class="hex-wrap pulse-safe">
-      <div class="hex-clip">
-        <img src="icon-512.png" alt="حمو المرشدي" decoding="sync" loading="eager" />
-      </div>
+  <div class="app">
+    <div class="header">
+      <h1>حمو المرشدي</h1>
+      <p>تشغيل أوفلاين من ملفات التطبيق</p>
     </div>
 
-    <a class="wa-btn" href="https://wa.me/201207287542" target="_blank" rel="noopener">
-      تواصل واتساب
-    </a>
-  </main>
+    <div class="hex-card">
+      <svg class="hex-svg" viewBox="0 0 200 220" aria-hidden="true">
+        <defs>
+          <clipPath id="hamoHexClip" clipPathUnits="userSpaceOnUse">
+            <polygon points="100,6 190,56 190,164 100,214 10,164 10,56" />
+          </clipPath>
+        </defs>
+
+        <polygon
+          points="100,6 190,56 190,164 100,214 10,164 10,56"
+          fill="#1b1821"
+          stroke="#d4af37"
+          stroke-width="4"
+        />
+
+        <image
+          id="hexImage"
+          href="icon-512.png"
+          x="10"
+          y="6"
+          width="180"
+          height="208"
+          preserveAspectRatio="xMidYMid slice"
+          clip-path="url(#hamoHexClip)"
+        />
+      </svg>
+    </div>
+
+    <div class="player-box">
+      <div class="track-title" id="currentTitle">أغنية 1</div>
+      <audio id="audioPlayer" controls preload="metadata" src="t1.mp3"></audio>
+      <a class="wa-btn" href="https://wa.me/201207287542" target="_blank" rel="noopener">تواصل واتساب</a>
+    </div>
+
+    <div class="playlist" id="playlist"></div>
+  </div>
 
   <script>
-    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    const tracks = [
+      { file: "t1.mp3", title: "أغنية 1" },
+      { file: "t10.mp3", title: "أغنية 10" },
+      { file: "t11.mp3", title: "أغنية 11" },
+      { file: "t12.mp3", title: "أغنية 12" },
+      { file: "t13.mp3", title: "أغنية 13" }
+    ];
+
+    let currentIndex = 0;
+    const audio = document.getElementById("audioPlayer");
+    const currentTitle = document.getElementById("currentTitle");
+    const playlistEl = document.getElementById("playlist");
+    const hexImage = document.getElementById("hexImage");
+
+    if (hexImage) {
+      hexImage.addEventListener("error", () => {
+        if (!hexImage.dataset.fallbackDone) {
+          hexImage.dataset.fallbackDone = "1";
+          hexImage.setAttribute("href", "icon-192.png");
+        } else {
+          hexImage.style.display = "none";
+        }
+      });
+    }
+
+    function selectTrack(index, autoplay = false) {
+      currentIndex = index;
+      const track = tracks[currentIndex];
+      audio.src = track.file;
+      currentTitle.textContent = track.title;
+      renderPlaylist();
+      if (autoplay) {
+        audio.play().catch(() => {});
+      }
+    }
+
+    function renderPlaylist() {
+      playlistEl.innerHTML = "";
+      tracks.forEach((track, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "track-btn" + (idx === currentIndex ? " active" : "");
+        btn.textContent = track.title;
+        btn.onclick = () => selectTrack(idx, true);
+        playlistEl.appendChild(btn);
+      });
+    }
+
+    document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
     let lastTouchEnd = 0;
-    document.addEventListener('touchend', (e) => {
+    document.addEventListener("touchend", (e) => {
       const now = Date.now();
       if (now - lastTouchEnd <= 300) e.preventDefault();
       lastTouchEnd = now;
     }, { passive: false });
+
+    renderPlaylist();
   </script>
 </body>
 </html>
