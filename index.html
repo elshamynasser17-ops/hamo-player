@@ -45,22 +45,42 @@
       font-size: 0.9rem;
     }
 
-    /* الشكل السداسي الثابت بدون رعشة */
-    .hex-card {
+    /* الشكل السداسي الأصلي مع صورة ثابتة بدون رعشة */
+    .hex-wrap {
       width: 220px;
+      aspect-ratio: 1 / 1.1547;
       margin: 4px auto;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      position: relative;
+      display: grid;
+      place-items: center;
       transform: translate3d(0, 0, 0);
       contain: layout paint style;
     }
 
-    .hex-svg {
+    .hex-frame {
       width: 100%;
-      height: auto;
+      height: 100%;
+      overflow: hidden;
+      background: #1b1821;
+      border: 3px solid #d4af37;
+      clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+      -webkit-clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .hex-frame img {
+      width: 100%;
+      height: 100%;
       display: block;
-      shape-rendering: geometricPrecision;
+      object-fit: cover;
+      object-position: center;
+      transform: translate3d(0, 0, 0) scale(1.03);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      animation: none;
+      transition: none;
     }
 
     .player-box {
@@ -156,32 +176,10 @@
       <p>تشغيل أوفلاين من ملفات التطبيق</p>
     </div>
 
-    <div class="hex-card">
-      <svg class="hex-svg" viewBox="0 0 200 220" aria-hidden="true">
-        <defs>
-          <clipPath id="hamoHexClip" clipPathUnits="userSpaceOnUse">
-            <polygon points="100,6 190,56 190,164 100,214 10,164 10,56" />
-          </clipPath>
-        </defs>
-
-        <polygon
-          points="100,6 190,56 190,164 100,214 10,164 10,56"
-          fill="#121014"
-          stroke="#d4af37"
-          stroke-width="4"
-        />
-
-        <image
-          id="hexImage"
-          href="icon-512.png"
-          x="10"
-          y="6"
-          width="180"
-          height="208"
-          preserveAspectRatio="xMidYMid slice"
-          clip-path="url(#hamoHexClip)"
-        />
-      </svg>
+    <div class="hex-wrap">
+      <div class="hex-frame">
+        <img id="hexImg" src="icon-512.png" alt="حمو المرشدي" decoding="sync" loading="eager" />
+      </div>
     </div>
 
     <div class="player-box">
@@ -210,6 +208,18 @@
     const currentTitle = document.getElementById("currentTitle");
     const playlistEl = document.getElementById("playlist");
     const downloadCurrentBtn = document.getElementById("downloadCurrentBtn");
+    const hexImg = document.getElementById("hexImg");
+
+    if (hexImg) {
+      hexImg.addEventListener("error", () => {
+        if (!hexImg.dataset.fallbackDone) {
+          hexImg.dataset.fallbackDone = "1";
+          hexImg.src = "icon-192.png";
+        } else {
+          hexImg.style.display = "none";
+        }
+      });
+    }
 
     function downloadTrack(fileName, title) {
       if (window.AndroidBridge && typeof window.AndroidBridge.downloadSong === "function") {
